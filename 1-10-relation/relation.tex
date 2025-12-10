@@ -1,0 +1,740 @@
+% 1-9-relation.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第10讲: 关系及其性质}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.26\textwidth}{\large 
+    \begin{itemize}
+      \item ``关系''至关重要
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 10.9]
+\end{problem}
+
+\begin{solution}
+
+此关系是等价关系，理由如下：
+
+1. 自反性：对任意 $(x_1,x_2)$，有
+\[
+x_1-x_1=0,\qquad x_2-x_2=0,
+\]
+而 $0$ 为偶整数，因此 $(x_1,x_2)\sim(x_1,x_2)$，关系具有自反性。
+
+2. 对称性：若 $(x_1,x_2)\sim(y_1,y_2)$，则存在整数 $k,\ell$ 使
+\[
+x_1-y_1=2k,\qquad x_2-y_2=2\ell.
+\]
+于是
+\[
+y_1-x_1=-2k,\qquad y_2-x_2=-2\ell,
+\]
+仍为偶整数，因此 $(y_1,y_2)\sim(x_1,x_2)$，关系具有对称性。
+
+3. 传递性：若 $(x_1,x_2)\sim(y_1,y_2)$ 且 $(y_1,y_2)\sim(z_1,z_2)$，则存在整数 $k_1,k_2,m_1,m_2$ 使
+\[
+x_1-y_1=2k_1,\quad x_2-y_2=2k_2,\qquad
+y_1-z_1=2m_1,\quad y_2-z_2=2m_2.
+\]
+于是
+\[
+x_1-z_1=2(k_1+m_1),\qquad x_2-z_2=2(k_2+m_2),
+\]
+仍为偶整数，因此 $(x_1,x_2)\sim(z_1,z_2)$，关系具有传递性。
+
+综上，此关系满足自反性、对称性与传递性，因此是一个等价关系。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 10.10]
+\end{problem}
+
+\begin{solution}
+题目要求证明：对任意 $x,y\in X$，有
+\[
+E_x=E_y \;\Longleftrightarrow\; x\sim y.
+\]
+
+\textbf{($\Rightarrow$)} 假设 $E_x=E_y$。由于等价关系具有自反性，$x\sim x$，从而 $x\in E_x$。由 $E_x=E_y$ 可知 $x\in E_y$，因此根据等价类的定义，有 $x\sim y$。
+
+\textbf{($\Leftarrow$)} 假设 $x\sim y$。我们要证明 $E_x\subseteq E_y$ 且 $E_y\subseteq E_x$。
+
+\medskip
+(1) 先证 $E_x\subseteq E_y$。任取 $z\in E_x$，则 $x\sim z$,而由对称性可知，$z\sim x$,又已知 $x\sim y$，由传递性得 $z\sim y$，故 $z\in E_y$。于是 $E_x\subseteq E_y$。
+
+(2) 再证 $E_y\subseteq E_x$。任取 $w\in E_y$，则 $y\sim w$，而由对称性可知$w\sim y$。由已知 $x\sim y$ 及对称性得 $y\sim x$，于是由传递性可得 $w\sim x$，故 $w\in E_x$。于是 $E_y\subseteq E_x$。
+
+由 (1) 与 (2) 得 $E_x=E_y$。
+
+综上，对任意 $x,y\in X$，有 $E_x=E_y$ 当且仅当 $x\sim y$。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 10.13]
+\end{problem}
+
+\begin{proof}
+\textbf{(a)} 关系 $p\sim q$ 当且仅当 $p(0)=q(0)$。
+
+这是等价关系，理由如下：
+
+1. \emph{自反性}：对任意多项式 $p$，$p(0)=p(0)$，所以 $p\sim p$。\\
+
+
+2. \emph{对称性}：若 $p(0)=q(0)$，则显然 $q(0)=p(0)$，故 $p\sim q \rightarrow q\sim p$。\\
+
+
+3. \emph{传递性}：若 $p(0)=q(0)$ 且 $q(0)=r(0)$，则 $p(0)=r(0)$，故 $p\sim r$。\\
+
+因此该关系是等价关系。
+
+对 $p(x)=x$，有 $p(0)=0$，因此其等价类为所有满足 $q(0)=0$ 的多项式，即
+\[
+E_p=\{\,q(x)\in\mathbb{R}[x]\mid q(0)=0\,\}.
+\]
+
+\bigskip
+
+\textbf{(b)} 关系 $p\sim q$ 当且仅当 $\deg(p)=\deg(q)$。
+
+检验等价关系：
+
+1. \emph{自反性}：$\deg(p)=\deg(p)$。\\
+
+
+2. \emph{对称性}：若 $\deg(p)=\deg(q)$，则 $\deg(q)=\deg(p)$。\\
+
+3. \emph{传递性}：若 $\deg(p)=\deg(q)$ 且 $\deg(q)=\deg(r)$，则 $\deg(p)=\deg(r)$。\\
+
+故此关系为等价关系。
+
+设 $r(x)=3x+5$，则 $\deg(r)=1$，其等价类为所有一次多项式：
+\[
+E_r=\{\,q(x)\in\mathbb{R}[x]\mid \deg(q)=1\,\}.
+\]
+
+\bigskip
+
+\textbf{(c)} 定义关系 $p\sim q$ 当且仅当 $\deg(p)\le \deg(q)$。
+
+检验等价关系：
+
+1. \emph{自反性}：$\deg(p)\le \deg(p)$，成立。
+
+
+2. \emph{对称性}：若 $\deg(p)\le \deg(q)$，但并不能保证 $\deg(q)\le \deg(p)$，除非 $\deg(p)=\deg(q)$。因此有可能不成立。
+
+
+3. 由于对称性不成立，此关系不是等价关系。
+
+既然不是等价关系，则等价类 $E_r$ 不存在等价类。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 11.4]
+\end{problem}
+
+\begin{solution}
+设在 $\mathbb{R}^3$ 中，对每个 $r\in\mathbb{R}$ 定义
+\[
+A_r=\{(x,y,z)\in\mathbb{R}^3 : x+y+z=r\}.
+\]
+
+\textbf{(a)} $\{A_r\}_{r\in\mathbb{R}}$ 是 $\mathbb{R}^3$ 的一个分割，理由如下：
+
+
+任取 $(x,y,z)\in\mathbb{R}^3$，令
+\[
+r=x+y+z\in\mathbb{R},
+\]
+则显然 $(x,y,z)\in A_r$，故
+\[
+\bigcup_{r\in\mathbb{R}}A_r=\mathbb{R}^3.
+\]
+
+若 $(x,y,z)\in A_r\cap A_s$，则有
+\[
+x+y+z=r,\qquad x+y+z=s,
+\]
+从而 $r=s$，因此
+\[
+r\neq s\implies A_r\cap A_s=\varnothing.
+\]
+另外，对每个 $r$，如 $(r,0,0)\in A_r$，故 $A_r\neq\varnothing$。
+
+因此 $\{A_r\}_{r\in\mathbb{R}}$ 构成 $\mathbb{R}^3$ 的一个分割。
+
+几何上，每个 $A_r$ 是 $\mathbb{R}^3$ 中的一个平面
+\[
+x+y+z=r,
+\]
+它们两两平行，法向量为 $(1,1,1)$，所有平面将空间完成划分。
+
+\bigskip
+
+\textbf{(b)} 对任意 $r\in\mathbb{R}$ 定义
+\[
+A_r=\{(x,y,z)\in\mathbb{R}^3 : x^2+y^2+z^2=r^2\}.
+\]
+
+任取一个点 $(x,y,z)$ 必满足
+\[
+x^2+y^2+z^2=|r|^2
+\]
+则显然 $(x,y,z)\in A_r$，故
+\[
+\bigcup_{r\in\mathbb{R}}A_r=\mathbb{R}^3.
+\]
+
+假设$A_r\cap A_s \neq \varnothing$ ，不妨令$A_r\cap A_s =(x,y,z)$ \\
+则$r^2=s^2$，显然有$s=-r$\\
+注意到$(x,y,z)$同时属于 $A_r$ 和 $A_{-r}$，同时显然有：
+\[
+A_r=A_{-r}      
+\]
+因此当 $A_r\cap A_s \neq \varnothing (r\neq s)$ 时，$A_r$ 与 $A_{-r}$ 完全相同。\\
+同时，对每个 $r$，至少有 $(r,0,0)\in A_r$，故 $A_r\neq\varnothing$。
+
+
+由此可知，$\{A_r\}_{r\in\mathbb{R}}$ \textbf{是} $\mathbb{R}^3$ 的一个分割。几何上，$A_r$ 是以原点为中心、半径为 $|r|$ 的球面
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 11.8]
+\end{problem}
+
+\begin{proof}
+设 $P$ 为所有实系数多项式的集合。
+
+\textbf{(a)} 对 $m\in\mathbb{N}$，令
+\[
+A_m=\{p\in P:\deg(p)=m\},
+\]
+集合族为 $\{A_m:m\in\mathbb{N}\}$。
+已知 $\deg(0)=-\infty$，零多项式不属于任何 $A_m$，因此
+\[
+\bigcup_{m\in\mathbb{N}}A_m\neq P.
+\]
+所以这\textbf{不是} $P$ 的一个分割，并不能覆盖零多项式。
+
+\bigskip
+
+\textbf{(b)} 对 $c\in\mathbb{R}$，令
+\[
+A_c=\{p\in P:p(0)=c\},
+\]
+集合族为 $\{A_c:c\in\mathbb{R}\}$。
+
+对任意多项式 $p$，其常数项为某个 $c\in\mathbb{R}$，且 $p(0)=c$，故 $p\in A_c$，从而
+\[
+\bigcup_{c\in\mathbb{R}}A_c=P.
+\]
+又若 $p\in A_c\cap A_d$，则 $p(0)=c$ 且 $p(0)=d$，于是 $c=d$，故 $c\neq d$ 时
+\[
+A_c\cap A_d=\varnothing.
+\]
+此外，对每个 $c$，常数多项式 $p(x)=c$ 属于 $A_c$，故 $A_c\neq\varnothing$。
+
+因此 $\{A_c:c\in\mathbb{R}\}$ 是 $P$ 的一个\textbf{分割}；几何上就是按常数项（即在 $0$ 处的函数值）来分类多项式。
+
+\bigskip
+
+\textbf{(c)} 对多项式 $q$，令
+\[
+A_q=\{p\in P:\exists r\in P,\ p=qr\},
+\]
+集合族为 $\{A_q:q\in P\}$。
+
+首先，每个多项式 $p$ 至少被 $1$ 整除（$p=1\cdot p$），因此 $p\in A_1$，从而
+\[
+\bigcup_{q\in P}A_q=P.
+\]
+但是这些集合并非两两不交。例如 $p(x)=x$ 同时满足
+\[
+x=1\cdot x,\qquad x=x\cdot 1,
+\]
+因此 $x\in A_1$ 且 $x\in A_x$。于是
+\[
+A_1\cap A_x\neq\varnothing.
+\]
+因此该集合族\textbf{不是} $P$ 的分割，原因是子集之间并不互不相交。
+
+\bigskip
+
+\textbf{(d)} 对 $c\in\mathbb{R}$，令
+\[
+A_c=\{p\in P:p(c)=0\},
+\]
+集合族为 $\{A_c:c\in\mathbb{R}\}$。
+
+首先，这些集合不覆盖整个 $P$：例如 $p(x)=x^2+1$ 没有实根，所以对任意 $c\in\mathbb{R}$，$p(c)\neq 0$，于是 $p$ 不属于任何 $A_c$，从而
+\[
+\bigcup_{c\in\mathbb{R}}A_c\neq P.
+\]
+此外，子集之间也可以有非空交集，例如多项式 $p(x)=(x-1)(x-2)$ 同时属于 $A_1$ 和 $A_2$。但即使不考虑这一点，仅因不能覆盖 $P$ 就已经说明该族\textbf{不是}分割。
+
+综上：(a)、(c)、(d) 都不是 $P$ 的分割，只有 (b) 是 $P$ 的一个分割。
+
+\end{proof}
+
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 11.10]
+\end{problem}
+
+\begin{proof}
+设 $X$ 为非空集合，$\{A_\alpha:\alpha\in I\}$ 是 $X$ 的一个分割。
+
+\textbf{(a)} 设 $B\subseteq X$ 且对每个 $\alpha\in I$ 都有 $A_\alpha\cap B\neq\varnothing$。问
+\[
+\{A_\alpha\cap B:\alpha\in I\}
+\]
+是否为 $B$ 的一个分割。
+
+\emph{证明：}
+
+1. 非空性：由假设 $A_\alpha\cap B\neq\varnothing$，故每个 $A_\alpha\cap B$ 都非空。
+
+2. 并为 $B$：  
+\[
+\bigcup_{\alpha\in I}(A_\alpha\cap B)
+=\left(\bigcup_{\alpha\in I}A_\alpha\right)\cap B
+=X\cap B=B,
+\]
+因为 $\{A_\alpha\}$ 分割 $X$，故 $\bigcup_{\alpha}A_\alpha=X$。
+
+3. 互不相交：若 $\alpha\neq\beta$，则 $A_\alpha\cap A_\beta=\varnothing$，于是
+\[
+(A_\alpha\cap B)\cap(A_\beta\cap B)
+=(A_\alpha\cap A_\beta)\cap B=\varnothing.
+\]
+
+故 $\{A_\alpha\cap B:\alpha\in I\}$ 满足分割的三条条件，是 $B$ 的一个分割。
+
+\bigskip
+
+\textbf{(b)} 进一步假设对每个 $\alpha\in I$ 都有 $A_\alpha\neq X$。讨论
+\[
+\{X\setminus A_\alpha:\alpha\in I\}
+\]
+是否为 $X$ 的一个分割。按 $\{A_\alpha\}$ 所含子集个数讨论。
+
+\medskip
+\emph{(1) 零个子集：}  
+一个分割不可能有零个子集，因为此时并集为空集，不能等于非空集合 $X$。此情形不可能发生。
+
+\medskip
+\emph{(2) 一个子集：}  
+若只有一个子集 $A$，则分割必为 $\{X\}$，即 $A=X$，这与假设 $A_\alpha\neq X$ 矛盾，因此在本题附加假设下也不可能。
+
+\medskip
+\emph{(3) 两个子集：}  
+设分割为 $\{A_1,A_2\}$，则
+\[
+A_1\cup A_2=X,\qquad A_1\cap A_2=\varnothing,
+\]
+且 $A_1,A_2$ 都为 $X$ 的真子集。于是
+\[
+X\setminus A_1=A_2,\qquad X\setminus A_2=A_1,
+\]
+从而
+\[
+\{X\setminus A_1,X\setminus A_2\}=\{A_1,A_2\},
+\]
+显然仍是 $X$ 的一个分割。故当分割只有两个子集时，$\{X\setminus A_\alpha\}$ 是 $X$ 的一个分割。
+
+\medskip
+\emph{(4) 至少三个子集：}  
+设存在互不相交且并为 $X$ 的 $A_1,A_2,A_3,\dots$，其中至少有 $A_1,A_2,A_3$。注意到
+\[
+A_3\subseteq X\setminus A_1,\qquad A_3\subseteq X\setminus A_2,
+\]
+因为 $A_3$ 与 $A_1,A_2$ 两两不交。于是
+\[
+(X\setminus A_1)\cap(X\setminus A_2)\supseteq A_3\neq\varnothing,
+\]
+这说明 $X\setminus A_1$ 与 $X\setminus A_2$ 并不互不相交。因此 $\{X\setminus A_\alpha:\alpha\in I\}$ 不是 $X$ 的一个分割。
+
+\medskip
+综上， $A_\alpha\neq X$ 时，$\{X\setminus A_\alpha:\alpha\in I\}$ \emph{只有在原分割 $\{A_\alpha\}$ 含有恰好两个子集时} 才是 $X$ 的一个分割；在至少三个子集的情形，它不是一个分割。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 12.11 (a, b)]
+\end{problem}
+
+\begin{solution}
+设 $S,T$ 为非空有界子集。
+
+\textbf{(a)} 证明 $\sup(S\cup T)\ge\sup S$ 且 $\sup(S\cup T)\ge\sup T$。
+
+因为 $S\subseteq S\cup T$，而 $\sup(S\cup T)$ 是 $S\cup T$ 的上确界，故它是 $S$ 的一个上界，因此
+\[
+\sup(S\cup T)\ge \sup S.
+\]
+同理，由 $T\subseteq S\cup T$ 可知 $\sup(S\cup T)$ 是 $T$ 的上界，因此
+\[
+\sup(S\cup T)\ge \sup T.
+\]
+
+\bigskip
+
+\textbf{(b)} 证明
+\[
+\sup(S\cup T)=\max\{\sup S,\sup T\}.
+\]
+
+记
+\[
+M=\max\{\sup S,\sup T\}.
+\]
+
+由第 (a) 部分可知
+\[
+\sup(S\cup T)\ge\sup S,\qquad \sup(S\cup T)\ge\sup T,
+\]
+所以
+\[
+\sup(S\cup T)\ge M.
+\]
+
+另一方面，对任意 $x\in S\cup T$，若 $x\in S$ 则 $x\le\sup S\le M$；若 $x\in T$ 则 $x\le\sup T\le M$。因此对所有 $x\in S\cup T$ 均有
+\[
+x\le M.
+\]
+这说明 $M$ 是 $S\cup T$ 的一个上界，从而
+\[
+\sup(S\cup T)\le M.
+\]
+
+综上，
+\[
+\sup(S\cup T)=M=\max\{\sup S,\sup T\}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 12.12]
+\end{problem}
+
+\begin{solution}
+
+
+\textbf{(a)} 证明 $x+S$ 有上界。
+
+因为 $S$ 有上界，存在 $M\in\mathbb{R}$ 使得对一切 $s\in S$ 有 $s\le M$。  
+任取 $t\in x+S$，则 $t=x+s$，其中 $s\in S$，于是
+\[
+t=x+s\le x+M.
+\]
+因此 $x+M$ 是 $x+S$ 的一个上界，说明 $x+S$ 有上界。
+
+\bigskip
+
+\textbf{(b)} 证明 $x+\sup S$ 是 $x+S$ 的上界，并由此推出
+\[
+\sup(x+S)\le x+\sup S.
+\]
+
+因为对任意 $s\in S$ 都有
+\[
+s\le\sup S,
+\]
+于是对任意 $x+s\in x+S$，
+\[
+x+s\le x+\sup S.
+\]
+所以 $x+\sup S$ 是 $x+S$ 的一个上界。由上确界的定义可知，上确界不大于任何上界，因此
+\[
+\sup(x+S)\le x+\sup S.
+\]
+
+\bigskip
+
+\textbf{(c)} 证明
+\[
+x+\sup S=\sup(x+S).
+\]
+
+在 (b) 中已经得到
+\[
+\sup(x+S)\le x+\sup S.
+\]
+只需证明
+\[
+\sup(x+S)\ge x+\sup S.
+\]
+
+任取 $\varepsilon>0$。由于 $\sup S$ 是 $S$ 的上确界，根据上确界的定义，存在 $s_\varepsilon\in S$ 使得
+\[
+\sup S-\varepsilon<s_\varepsilon\le\sup S.
+\]
+两边同时加上 $x$，得到
+\[
+x+\sup S-\varepsilon<x+s_\varepsilon\le x+\sup S.
+\]
+注意 $x+s_\varepsilon\in x+S$，所以
+\[
+x+\sup S-\varepsilon<\sup(x+S).
+\]
+于是
+\[
+x+\sup S<\sup(x+S)+\varepsilon.
+\]
+由于上式对任意 $\varepsilon>0$ 都成立，只能有
+\[
+x+\sup S\le\sup(x+S).
+\]
+
+将此不等式与 (b) 中的
+\[
+\sup(x+S)\le x+\sup S
+\]
+合并，得到
+\[
+\sup(x+S)=x+\sup S.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 13.14]
+\end{problem}
+
+\begin{solution}
+有题可知 $A$ 为一个至少含有两个元素的集合，其幂集为
+\[
+\mathcal{P}(A)=\{B:B\subseteq A\},
+\]
+
+\bigskip
+
+\textbf{一、证明 $\subseteq$ 是偏序}
+
+要验证偏序，分别验证自反性、传递性和反对称性。
+
+\medskip
+(1) 自反性：对任意 $X\in\mathcal{P}(A)$，显然 $X\subseteq X$。故自反性成立。
+
+\medskip
+(2) 传递性：若 $X,Y,Z\in\mathcal{P}(A)$ 且 $X\subseteq Y$、$Y\subseteq Z$，则任取 $x\in X$，因为 $X\subseteq Y$，有 $x\in Y$；又因为 $Y\subseteq Z$，从而 $x\in Z$。因此 $X\subseteq Z$，传递性成立。
+
+\medskip
+(3) 反对称性：若 $X,Y\in\mathcal{P}(A)$，满足 $X\subseteq Y$ 且 $Y\subseteq X$，则 $X$ 与 $Y$ 含有完全相同的元素，即 $X=Y$。因此反对称性成立。
+
+\medskip
+综上，包含关系 $\subseteq$ 在 $\mathcal{P}(A)$ 上是一个\textbf{偏序}。
+
+\bigskip
+
+\textbf{二、说明 $\subseteq$ 不是全序}
+
+全序还要求：对任意 $X,Y\in\mathcal{P}(A)$，必有 $X\subseteq Y$ 或 $Y\subseteq X$（至少一者成立）。
+
+由于 $A$ 至少含有两个不同元素，取 $a,b\in A$ 且 $a\neq b$，考虑子集
+\[
+X=\{a\},\qquad Y=\{b\}.
+\]
+显然 $X\not\subseteq Y$（因为 $a\notin Y$），同时 $Y\not\subseteq X$（因为 $b\notin X$）。也就是说，在 $\mathcal{P}(A)$ 中存在 $X,Y$ 使得既不满足 $X\subseteq Y$，也不满足 $Y\subseteq X$。
+
+因此，$\subseteq$ 在 $\mathcal{P}(A)$ 上\textbf{不是}全序。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[关系的复合]
+  \mfigcap{width = 1.00\textwidth}{figs/wulin-relation}{``舅老爷''是什么关系复合而成的?}
+  定义二元关系 $R$ 与 $S$ 的复合为:
+  \[
+    S \circ R = \set{(x, z) \mid \exists y \big((x, y) \in R \land (y, z) \in S \big)}.
+  \]
+
+  \noindent 请证明复合操作满足结合律:
+  \[
+    T \circ (S \circ R) = (T \circ S) \circ R.
+  \]
+\end{problem}
+
+\begin{proof}
+
+\textbf{（1）证明 } $T\circ (S\circ R)\subseteq (T\circ S)\circ R$
+
+任取 $(x,w)\in T\circ (S\circ R)$，由定义存在 $z$ 使得  
+\[
+(x,z)\in S\circ R,\quad (z,w)\in T.
+\]
+又因为 $(x,z)\in S\circ R$，根据复合定义可知存在 $y$ 使得  
+\[
+(x,y)\in R,\quad (y,z)\in S.
+\]
+于是我们有链式关系：
+\[
+x \xrightarrow{R} y \xrightarrow{S} z \xrightarrow{T} w.
+\]
+
+注意到 $(y,z)\in S$ 且 $(z,w)\in T$，所以 $(y,w)\in T\circ S$。  
+再结合 $(x,y)\in R$，根据复合定义得到：
+\[
+(x,w)\in (T\circ S)\circ R.
+\]
+
+因此，
+\[
+T\circ (S\circ R)\subseteq (T\circ S)\circ R.
+\]
+
+\bigskip
+
+\textbf{（2）证明 } $(T\circ S)\circ R \subseteq T\circ (S\circ R)$
+
+任取 $(x,w)\in (T\circ S)\circ R$，则存在 $y$ 使得  
+\[
+(x,y)\in R,\quad (y,w)\in T\circ S.
+\]
+根据 $(y,w)\in T\circ S$，存在 $z$ 使得  
+\[
+(y,z)\in S,\quad (z,w)\in T.
+\]
+
+于是我们又有链式关系：
+\[
+x \xrightarrow{R} y \xrightarrow{S} z \xrightarrow{T} w.
+\]
+
+注意 $(x,y)\in R$ 且 $(y,z)\in S$，因此 $(x,z)\in S\circ R$。  
+再结合 $(z,w)\in T$，根据复合定义可得：
+\[
+(x,w)\in T\circ (S\circ R).
+\]
+
+因此，
+\[
+(T\circ S)\circ R \subseteq T\circ (S\circ R).
+\]
+
+\bigskip
+
+\textbf{（3）由（1）与（2）得最终结论}
+
+\[
+T\circ (S\circ R)=(T\circ S)\circ R.
+\]
+
+\bigskip
+
+证毕。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%%
+%\begin{ot}[二元关系]
+%  介绍花样繁多的``二元关系'', 如 (不限于):
+%  \begin{itemize}
+%    \item Preorder
+%    \item Strict weak order
+%    \item Strict partial order
+%    \item $\cdots$
+%  \end{itemize}
+%
+%  \noindent 基本要求:
+%  \begin{itemize}
+%    \item 举例说明每种二元关系的应用
+%  \end{itemize}
+%
+%  \noindent 参考资料:
+%  \begin{itemize}
+%    \item \href{https://en.wikipedia.org/wiki/Binary\_relation}{Binary relation @ wiki}
+%  \end{itemize}
+%\end{ot}
+%%%%%%%%%%%%%%
+\begin{ot}[选择公理]
+  介绍选择公理 (Axiom of Choice), 如 (不限于):
+  \begin{itemize}
+    \item 不同定义形式
+    \item 等价形式
+    \item 怎么理解 (怎么也不理解)
+    \item 有什么用
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Axiom\_of\_choice}{Axiom of choice @ wiki}
+    \item \href{https://plato.stanford.edu/entries/axiom-choice/}{The Axiom of Choice @ Stanford Encyclopedia of Philosophy}
+  \end{itemize}
+\end{ot}
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%
+\begin{ot}[实数]
+  介绍实数的完备性 (Completeness), 如 (不限于):
+  \begin{itemize}
+    \item 概念
+    \item 等价形式
+    \item 实数的构造方式
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Completeness\_of\_the\_real\_numbers}{Completeness of the real numbers @ wiki}
+  \end{itemize}
+\end{ot}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+\begincorrection
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

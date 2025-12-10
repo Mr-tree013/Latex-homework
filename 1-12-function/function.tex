@@ -1,0 +1,833 @@
+% 1-10-function.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第12讲: 函数}
+\me{}{}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.65\textwidth}{\large 
+    \begin{itemize}
+      \item 有了 functions，(大部分) 数学就 functions 了。
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 14.3 (b, d, g)]
+\end{problem}
+
+\begin{solution}
+\textbf{(b)} 定义
+\[
+f:\mathbb{R}\to\mathbb{R}, \qquad f(x)=\frac{1}{x+1}.
+\]
+要成为从 $\mathbb{R}$ 到 $\mathbb{R}$ 的函数，必须对每个 $x\in\mathbb{R}$ 都有定义。然而当
+\[
+x=-1
+\]
+时，分母为零，$f(x)$ 无意义，因此 $f(-1)$ 不存在。故该映射不满足“对每个自变量都要有对应”的条件。
+
+\[
+\boxed{\text{(b) 不是函数}}
+\]
+
+\bigskip
+
+\textbf{(d)} 定义域为所有闭区间
+\[
+[a,b],\quad a,b\in\mathbb{R},\ a\le b,
+\]
+陪域为 $\mathbb{R}$，并定义
+\[
+f([a,b]) = a.
+\]
+因为每个闭区间 $[a,b]$ 都具有唯一的左端点 $a$，且每个a一定可以找到以a为下界的闭区间，因此满足存在性与唯一性条件。故这是从闭区间集合到 $\mathbb{R}$ 的函数。
+
+\[
+\boxed{\text{(d) 是函数}}
+\]
+
+\bigskip
+
+\textbf{(f)} 定义
+\[
+f:\mathbb{R}\to\mathbb{R},\qquad 
+f(x)=
+\begin{cases}
+0, & x\ge 0,\\[6pt]
+x, & x\le 0.
+\end{cases}
+\]
+当 $x>0$ 时，$f(x)=0$；当 $x<0$ 时，$f(x)=x$；当 $x=0$ 时，同时包括在两段定义内，但均给出 $f(0)=0$，因此函数值依然唯一。故此映射对每个实数 $x$ 都有且仅有一个对应值。
+
+\[
+\boxed{\text{(f) 是函数}}
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 14.5]
+\end{problem}
+
+\begin{proof}
+
+首先，若 $A\cap\mathbb{N}=\varnothing$，则按照定义 $f(A)=-1$。该值显然是整数，且定义无歧义，因此此时 $f(A)$ 良定义。
+
+其次，若 $A\cap\mathbb{N}\neq\varnothing$，则 $A\cap\mathbb{N}$ 是自然数集合的一个非空子集。由良序公理，且 $\mathbb{N}$ 在是良序的，任意非空子集必有最小元，因此 $\min(A\cap\mathbb{N})$ 存在且唯一，并且是一个自然数，从而也是一个整数。因此在这种情况下 $f(A)$ 也存在、唯一且属于 $\mathbb{Z}$。
+
+综上，无论 $A$ 与 $\mathbb{N}$ 的交是否为空，$f(A)$ 都被唯一地确定为一个整数，因此 $f$ 是良定义的函数。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 14.23]
+\end{problem}
+
+\begin{solution}
+该关系有且仅有恒等关系，理由如下：
+
+先证必要性：\\
+设 $X$ 为非空集合，$R\subseteq X\times X$ 是一个既是 $X$ 上的等价关系又是从 $X$ 到 $X$ 的函数的关系。
+
+首先，由于 $R$ 是函数，从定义可知：对每个 $x\in X$，存在唯一的 $y\in X$ 使得 $(x,y)\in R$。
+
+又因为 $R$ 是等价关系，特别是自反的，所以对每个 $x\in X$，都有
+\[
+(x,x)\in R.
+\]
+结合“唯一性”，可知对每个 $x\in X$，与 $x$ 相关的唯一元素就是 $x$ 本身，即
+\[
+(x,y)\in R \;\Longrightarrow\; y=x.
+\]
+因此
+\[
+R=\{(x,x)\mid x\in X\},
+\]
+也就是 $X$ 上的“相等关系”。
+
+反代验证，再证充分性。设
+\[
+\Delta=\{(x,x)\mid x\in X\}.
+\]
+则显然：
+\begin{itemize}
+  \item 自反性：对任意 $x\in X$，$(x,x)\in\Delta$；
+  \item 对称性：若 $(x,y)\in\Delta$，则 $x=y$，故 $(y,x)=(x,x)\in\Delta$；
+  \item 传递性：若 $(x,y),(y,z)\in\Delta$，则 $x=y$ 且 $y=z$，从而 $x=z$，故 $(x,z)\in\Delta$。
+\end{itemize}
+故 $\Delta$ 是 $X$ 上的等价关系。
+
+另一方面，对每个 $x\in X$，在 $\Delta$ 中有且仅有一对以 $x$ 为第一坐标的有序对，即 $(x,x)$，显然因变量$x\in X$，所以 $\Delta$ 也是从 $X$ 到 $X$ 的函数，构成了$X$到$X$的双射。
+
+综上，所有在 $X$ 上既是等价关系又是从 $X$ 到 $X$ 的函数的关系只有一个，即恒等关系
+\[
+R=\{(x,x)\mid x\in X\}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 15.10 (f, g, h)]
+\end{problem}
+
+\begin{solution}
+\textbf{(f)}\quad 设 $A,B$ 非空，且 $b\in B$ 固定，定义 $f:A\to A\times B$ 为 $f(a)=(a,b)$。
+
+先证单射：若 $f(a_1)=f(a_2)$，则
+\[
+(a_1,b)=(a_2,b)\ \Longrightarrow\ a_1=a_2,
+\]
+故 $f$ 为单射。
+
+再看满射：$f(A)=\{(a,b)\mid a\in A\}=A\times\{b\}$。
+因此 $f$ 的值域为 $A\times\{b\}$，只有当 $B=\{b\}$（即 $B$ 仅含一个元素）时，
+\[
+A\times\{b\}=A\times B,
+\]
+此时 $f$ 才是到上(满射)。若 $B\neq\{b\}$，则 $f$ 不是满射，值域为 $A\times\{b\}$。
+
+\textbf{(g)}\quad 设 $X$ 非空，定义 $f:\mathcal{P}(X)\to\mathcal{P}(X)$ 为 $f(A)=X\setminus A$。
+
+单射：若 $f(A)=f(C)$，则
+\[
+X\setminus A=X\setminus C \ \Longrightarrow\ A=C,
+\]
+故 $f$ 单射。
+
+满射：任取 $Y\subseteq X$，令 $A=X\setminus Y$，则
+\[
+f(A)=X\setminus (X\setminus Y)=Y.
+\]
+因此对每个 $Y\in\mathcal{P}(X)$ 都存在 $A$ 使 $f(A)=Y$，故 $f$ 满射。
+
+综上，$f$ 既单射又满射，即为双射。
+
+\textbf{(h)}\quad 设 $B$ 为非空集合 $X$ 的固定真子集($\varnothing\neq B\subsetneq X$)，定义
+$f:\mathcal{P}(X)\to\mathcal{P}(X)$ 为 $f(A)=A\cap B$。
+
+非单射：由于 $B\subsetneq X$，存在 $x\in X\setminus B$。
+取
+\[
+A_1=B,\qquad A_2=B\cup\{x\}.
+\]
+则 $A_1\neq A_2$，但
+\[
+f(A_1)=B\cap B=B,\qquad 
+f(A_2)=(B\cup\{x\})\cap B=B,
+\]
+故 $f(A_1)=f(A_2)$，所以 $f$ 不是单射。
+
+非满射：对任意 $A\subseteq X$，有 $f(A)=A\cap B\subseteq B$，
+因此 $f(A)$ 永远不可能等于一个不包含于 $B$ 的子集。
+例如取 $x\in X\setminus B$，则 $\{x\}\subseteq X$ 但 $\{x\}\nsubseteq B$，
+从而不存在 $A$ 使 $f(A)=\{x\}$，故 $f$ 不是满射。
+
+值域：由于对任意 $A$ 都有 $f(A)\subseteq B$，故
+\[
+\operatorname{ran}(f)\subseteq \mathcal{P}(B).
+\]
+反过来，任取 $C\subseteq B$，令 $A=C$，则 $f(A)=C\cap B=C$，
+所以 $\mathcal{P}(B)\subseteq \operatorname{ran}(f)$。
+因此
+\[
+\operatorname{ran}(f)=\mathcal{P}(B).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 15.14]
+\end{problem}
+
+\begin{solution}
+设 $a<b,\ c<d$。定义函数 $f:[a,b]\to[c,d]$ 为
+\[
+f(x)=c+\frac{d-c}{\,b-a\,}(x-a).
+\]
+下面证明 $f$ 为双射。
+
+\textbf{(1) $f$ 从 $[a,b]$ 映到 $[c,d]$：}
+当 $x=a$ 时，
+\[
+f(a)=c+\frac{d-c}{b-a}(a-a)=c.
+\]
+当 $x=b$ 时，
+\[
+f(b)=c+\frac{d-c}{b-a}(b-a)=c+(d-c)=d.
+\]
+由于 $\frac{d-c}{b-a}>0$，所以$f$ 为一次函数且斜率为正，因此在区间 $[a,b]$ 上单调递增。
+于是对任意 $x\in[a,b]$ 有
+\[
+c=f(a)\le f(x)\le f(b)=d,
+\]
+故 $f(x)\in[c,d]$，即 $f:[a,b]\to[c,d]$ 符合定义。
+
+\textbf{(2) 单射：}
+若 $f(x_1)=f(x_2)$，则
+\[
+c+\frac{d-c}{b-a}(x_1-a)=c+\frac{d-c}{b-a}(x_2-a).
+\]
+两边同减 $c$ 并乘以 $b-a\neq 0$，得
+\[
+(d-c)(x_1-a)=(d-c)(x_2-a).
+\]
+又 $d-c\neq 0$，故
+\[
+x_1-a=x_2-a \ \Longrightarrow\ x_1=x_2,
+\]
+因此 $f$ 为单射。
+
+\textbf{(3) 满射：}
+任取 $y\in[c,d]$，令
+\[
+x=a+\frac{b-a}{d-c}(y-c).
+\]
+因为 $y-c\in[0,d-c]$，且 $\frac{b-a}{d-c}>0$，于是
+\[
+x-a=\frac{b-a}{d-c}(y-c)\in[0,b-a],
+\]
+从而 $x\in[a,b]$。代回计算：
+\[
+f(x)=c+\frac{d-c}{b-a}\left(a+\frac{b-a}{d-c}(y-c)-a\right)
+=c+\frac{d-c}{b-a}\cdot\frac{b-a}{d-c}(y-c)
+=c+(y-c)=y.
+\]
+故对每个 $y\in[c,d]$ 都存在 $x\in[a,b]$ 使 $f(x)=y$，因此 $f$ 为满射。
+
+综上，$f$ 既单射又满射，是从 $[a,b]$ 到 $[c,d]$ 的双射。
+
+\end{solution}
+
+
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 15.15]
+\end{problem}
+
+\begin{solution}
+设 $F([0,1])$ 为定义在闭区间 $[0,1]$ 上的所有实值函数的集合。
+定义映射 $\varphi:F([0,1])\to\mathbb{R}$ 为
+\[
+\varphi(f)=f(0).
+\]
+
+\emph{(1) 证明 $\varphi$ 是从 $F([0,1])$ 到 $\mathbb{R}$ 的函数。}
+
+对任意 $f\in F([0,1])$，$f$ 在 $[0,1]$ 上处处有定义，注意到，$f(0)$ 是一个实数。
+且每个函数 $f$ 在点 $0$ 处的函数值是唯一的。
+因此对每个 $f\in F([0,1])$，$\varphi(f)$ 唯一确定且属于 $\mathbb{R}$，
+故 $\varphi$ 符合函数定义。
+
+\emph{(2) 判断 $\varphi$ 是否是单射。}
+
+$\varphi$ 不是单射。举例：
+\[
+f(x)=0,\qquad g(x)=x\quad (x\in[0,1]).
+\]
+显然 $f,g\in F([0,1])$ 且 $f\neq g$，但
+\[
+\varphi(f)=f(0)=0,\qquad \varphi(g)=g(0)=0,
+\]
+即 $\varphi(f)=\varphi(g)$ 却 $f\neq g$，
+所以 $\varphi$ 不是单射。
+
+\emph{(3) 判断 $\varphi$ 是否是满射。}
+
+要证明是满射，只需说明：任取 $y\in\mathbb{R}$，存在 $f\in F([0,1])$ 使得 $\varphi(f)=y$。
+令
+\[
+f_y(x)=y,\quad x\in[0,1],
+\]
+即 $f_y$ 是常数函数，则 $f_y\in F([0,1])$ 且
+\[
+\varphi(f_y)=f_y(0)=y.
+\]
+因此对任意 $y\in\mathbb{R}$ 都存在这样的函数 $f_y$，故 $\varphi$ 是满射。
+
+综上，$\varphi:F([0,1])\to\mathbb{R}$ 是一个函数，它是满射但不是单射。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 16.6]
+\end{problem}
+
+\begin{solution}
+已知
+\[
+f:\mathbb{R}\setminus\{-2\}\to\mathbb{R}\setminus\{1\},\quad
+f(x)=\frac{x-3}{x+2},
+\]
+\[
+g:\mathbb{R}\setminus\{1\}\to\mathbb{R}\setminus\{-2\},\quad
+g(x)=\frac{3+2x}{1-x}.
+\]
+
+\textbf{(a)} 计算 $f\circ g$ 与 $g\circ f$。
+
+先算 $f\circ g$，其定义域为 $\mathbb{R}\setminus\{1\}$：
+\[
+(f\circ g)(x)=f(g(x))
+=\frac{\dfrac{3+2x}{1-x}-3}{\dfrac{3+2x}{1-x}+2}.
+\]
+把分子、分母通分：
+\[
+\dfrac{3+2x}{1-x}-3
+=\frac{3+2x-3(1-x)}{1-x}
+=\frac{3+2x-3+3x}{1-x}
+=\frac{5x}{1-x},
+\]
+\[
+\dfrac{3+2x}{1-x}+2
+=\frac{3+2x+2(1-x)}{1-x}
+=\frac{3+2x+2-2x}{1-x}
+=\frac{5}{1-x}.
+\]
+于是
+\[
+(f\circ g)(x)
+=\frac{\dfrac{5x}{1-x}}{\dfrac{5}{1-x}}
+=x,\qquad x\neq 1.
+\]
+
+再算 $g\circ f$，其定义域为 $\mathbb{R}\setminus\{-2\}$：
+\[
+(g\circ f)(x)=g(f(x))
+=\frac{3+2\cdot\dfrac{x-3}{x+2}}{1-\dfrac{x-3}{x+2}}.
+\]
+同样通分：
+\[
+3+2\cdot\frac{x-3}{x+2}
+=\frac{3(x+2)+2(x-3)}{x+2}
+=\frac{3x+6+2x-6}{x+2}
+=\frac{5x}{x+2},
+\]
+\[
+1-\frac{x-3}{x+2}
+=\frac{(x+2)-(x-3)}{x+2}
+=\frac{x+2-x+3}{x+2}
+=\frac{5}{x+2}.
+\]
+故
+\[
+(g\circ f)(x)
+=\frac{\dfrac{5x}{x+2}}{\dfrac{5}{x+2}}
+=x,\qquad x\neq -2.
+\]
+
+综上，
+\[
+f\circ g=\operatorname{id}_{\mathbb{R}\setminus\{1\}},\qquad
+g\circ f=\operatorname{id}_{\mathbb{R}\setminus\{-2\}}.
+\]
+
+\textbf{(b)} 由 (a) 可知，对于
+\[
+f:\mathbb{R}\setminus\{-2\}\to\mathbb{R}\setminus\{1\},\quad
+g:\mathbb{R}\setminus\{1\}\to\mathbb{R}\setminus\{-2\},
+\]
+有
+\[
+f\circ g=\operatorname{id}_{\mathbb{R}\setminus\{1\}},\quad
+g\circ f=\operatorname{id}_{\mathbb{R}\setminus\{-2\}}.
+\]
+根据“若 $f:A\to B$、$g:B\to A$ 满足 $f\circ g=\operatorname{id}_B$ 且
+$g\circ f=\operatorname{id}_A$，则 $f$ 与 $g$ 互为逆函数，且 $f,g$ 都是双射”的定理，
+可得 $g=f^{-1}$，并且 $f$ 是从 $\mathbb{R}\setminus\{-2\}$ 到
+$\mathbb{R}\setminus\{1\}$ 的双射，而 $g$ 是其逆双射。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 16.14]
+\end{problem}
+
+\begin{solution}
+设 $f:A\to B$，且 $g_1,g_2:B\to A$，满足
+\[
+f\circ g_1 = f\circ g_2.
+\]
+
+\textbf{第一问：} 若 $f$ 是双射，证明 $g_1=g_2$。
+
+因为 $f$ 为双射，所以存在逆函数
+\[
+f^{-1}:B\to A,\qquad f^{-1}\circ f = \operatorname{id}_A,\ f\circ f^{-1}=\operatorname{id}_B.
+\]
+由已知 $f\circ g_1=f\circ g_2$，左结合 $f^{-1}$，得
+\[
+f^{-1}\circ f\circ g_1 = f^{-1}\circ f\circ g_2.
+\]
+利用 $f^{-1}\circ f = \operatorname{id}_A$，可化简为
+\[
+\operatorname{id}_A\circ g_1 = \operatorname{id}_A\circ g_2,
+\]
+即
+\[
+g_1 = g_2.
+\]
+故当 $f$ 为双射时，由 $f\circ g_1 = f\circ g_2$ 可推出 $g_1=g_2$。
+
+\bigskip
+
+\textbf{第二问：} 若
+\[
+g_1\circ f = g_2\circ f
+\]
+且 $f$ 为双射，是否必有 $g_1=g_2$？
+
+同样因为 $f$ 为双射，存在逆函数 $f^{-1}:B\to A$ 且
+\[
+f\circ f^{-1}=\operatorname{id}_B.
+\]
+由 $g_1\circ f = g_2\circ f$，右结合 $f^{-1}$，得到
+\[
+g_1\circ f\circ f^{-1} = g_2\circ f\circ f^{-1}.
+\]
+利用 $f\circ f^{-1} = \operatorname{id}_B$，化简为
+\[
+g_1\circ \operatorname{id}_B = g_2\circ \operatorname{id}_B,
+\]
+即
+\[
+g_1 = g_2.
+\]
+
+因此，在第二种情形下结论仍然是 $g_1=g_2$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 16.17]
+\end{problem}
+
+\begin{solution}
+设 $A,B,C,D$ 为非空集合，$f:A\to B$，$g:C\to D$，并定义
+\[
+H:A\times C\to B\times D,\qquad H(a,c)=(f(a),g(c)).
+\]
+
+\textbf{(a)} 先说明 $H$ 是函数，再证明 $H$ 是单射。
+
+对任意 $(a,c)\in A\times C$，由于 $f,g$ 都是函数，$f(a)\in B$ 与 $g(c)\in D$
+都唯一确定，因此有唯一的有序对 $(f(a),g(c))\in B\times D$ 与 $(a,c)$ 对应。
+故 $H$ 对每个输入 $(a,c)$ 都给出且只给出一个输出 $(f(a),g(c))$，
+所以 $H$ 是从 $A\times C$ 到 $B\times D$ 的函数。
+
+由题意可知 $f,g$ 都是单射。取任意
+\[
+(a_1,c_1),(a_2,c_2)\in A\times C
+\]
+并假设
+\[
+H(a_1,c_1)=H(a_2,c_2).
+\]
+代入定义：
+\[
+(f(a_1),g(c_1))=(f(a_2),g(c_2)).
+\]
+有序对相等当且仅当对应分量相等，因此
+\[
+f(a_1)=f(a_2),\qquad g(c_1)=g(c_2).
+\]
+因为 $f$ 是单射，得 $a_1=a_2$；因为 $g$ 也是单射，得 $c_1=c_2$。
+于是
+\[
+(a_1,c_1)=(a_2,c_2),
+\]
+所以 $H$ 是单射。
+
+\textbf{(b)} 当 $f$ 与 $g$ 都是满射时，$H$ 也是满射，理由如下。
+
+取任意 $(b,d)\in B\times D$。因为 $f$ 是满射，存在 $a\in A$ 使 $f(a)=b$；
+因为 $g$ 是满射，存在 $c\in C$ 使 $g(c)=d$。
+于是
+\[
+H(a,c)=(f(a),g(c))=(b,d).
+\]
+说明对每个 $(b,d)\in B\times D$ 都能在 $A\times C$ 中找到 $(a,c)$ 使
+$H(a,c)=(b,d)$，因此 $H$ 是满射。
+
+综合 (a) 与 (b)，若 $f,g$ 均为双射，则 $H$ 也是从 $A\times C$ 到 $B\times D$ 的双射。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 16.22]
+\end{problem}
+
+\begin{proof}
+由于 $f$ 是满射，对任意 $y\in\mathbb{R}$，存在 $x\in\mathbb{R}$ 使得
+\[
+f(x)=y.
+\]
+将此 $x$ 代入等式
+\[
+f(f(f(x)))=f(x),
+\]
+即可得到
+\[
+f(f(y))=y. 
+\]
+因此我们得到关于$f$的性质：
+\[
+\boxed{f(f(y)) = y \text{ 对所有 } y\in\mathbb{R} \text{ 成立。}}
+\]
+
+
+假设设 $f(a)=f(b)$，下证此时 $a=b$。
+
+对等式 $f(a)=f(b)$ 两边再施加 $f$，由上可知：
+\[
+f(f(a)) = f(f(b)).
+\]
+但已知 $f(f(x))=x$ 对所有 $x$ 成立，因此
+\[
+a=b.
+\]
+
+这正是单射的定义，因此 $f$ 是单射。
+
+由题意可知$f$ 已是满射，且证明了是单射，因此 $f$ 是双射。
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 17.22]
+\end{problem}
+
+\begin{solution}
+设 $f:X\to Y$，$A_1,A_2\subseteq X$。
+
+\textbf{(a)} 若 $f(A_1)=f(A_2)$，是否必有 $A_1=A_2$？
+
+不一定。给出反例：取
+\[
+X=\{1,2\},\quad Y=\{0\},\quad f(1)=f(2)=0.
+\]
+令
+\[
+A_1=\{1\},\quad A_2=\{2\}.
+\]
+则
+\[
+f(A_1)=\{0\}=f(A_2),
+\]
+但 $A_1\neq A_2$。故一般情形下 $f(A_1)=f(A_2)$ 并不能推出 $A_1=A_2$。
+
+\medskip
+
+\textbf{(b)} 设 $f$ 为双射。证明：若 $f(A_1)=f(A_2)$，则 $A_1=A_2$。
+
+先证 $A_1\subseteq A_2$。任取 $x\in A_1$，则 $f(x)\in f(A_1)=f(A_2)$，
+于是存在 $y\in A_2$ 使得 $f(y)=f(x)$。因为 $f$ 是\emph{单射}，由
+\[
+f(x)=f(y)
+\]
+可推出 $x=y$，从而 $x\in A_2$。因此 $A_1\subseteq A_2$。
+完全同样地可证 $A_2\subseteq A_1$，故 $A_1=A_2$。
+
+在上述证明中，只用到了 $f$ 的单射性，\emph{没有}用到满射性。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 17.23]
+\end{problem}
+
+\begin{solution}
+设 $f:X\to Y$，$B_1,B_2\subseteq Y$。
+
+\textbf{(a)} 若 $f^{-1}(B_1)=f^{-1}(B_2)$，是否必有 $B_1=B_2$？
+
+不一定。给出反例：取
+\[
+X=\{1\},\quad Y=\{1,2\},\quad f(1)=1.
+\]
+令
+\[
+B_1=\{1\},\quad B_2=\{1,2\}.
+\]
+则
+\[
+f^{-1}(B_1)=\{1\},\qquad f^{-1}(B_2)=\{1\},
+\]
+故 $f^{-1}(B_1)=f^{-1}(B_2)$，但 $B_1\neq B_2$。
+因此一般情形下不能推出 $B_1=B_2$。
+
+\medskip
+
+\textbf{(b)} 设 $f$ 为双射。证明：若 $f^{-1}(B_1)=f^{-1}(B_2)$，则 $B_1=B_2$。
+
+先证 $B_1\subseteq B_2$。任取 $y\in B_1$。由于 $f$ 为\emph{满射}，
+存在 $x\in X$ 使得
+\[
+f(x)=y.
+\]
+此时 $x\in f^{-1}(B_1)$，而 $f^{-1}(B_1)=f^{-1}(B_2)$，故 $x\in f^{-1}(B_2)$，
+于是 $f(x)=y\in B_2$。从而 $B_1\subseteq B_2$。
+同理可证 $B_2\subseteq B_1$，因此 $B_1=B_2$。
+
+在这个证明中，只用到了 $f$ 的满射性，\emph{没有}用到单射性
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Monotonicity]
+  Assume that $F: \mathcal{P}(A) \to \mathcal{P}(A)$ and that $F$ has the monotonicity property:
+  \[
+    X \subseteq Y \subseteq A \implies F(X) \subseteq F(Y).
+  \]
+
+  \noindent Define
+  \[
+    B = \bigcap \set{X \subseteq A \mid F(X) \subseteq X}
+  \]
+
+  \[
+    C = \bigcup \set{X \subseteq A \mid X \subseteq F(X)}.
+  \]
+
+  \begin{enumerate}[(a)]
+    \item Show that $F(B) = B$ and $F(C) = C$.
+    \item Show that if $F(X) = X$, then $B \subseteq X \subseteq C$.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+\textbf{(a) 证明 $F(B)=B$ 与 $F(C)=C$。}
+
+先证 $F(B)=B$。
+
+\emph{(1) 证明 $F(B)\subseteq B$。}
+对任意 $X\subseteq A$ 且满足 $F(X)\subseteq X$，有
+\[
+B\subseteq X.
+\]
+由单调性得
+\[
+F(B)\subseteq F(X)\subseteq X.
+\]
+上式对所有满足 $F(X)\subseteq X$ 的 $X$ 都成立，因此 $F(B)$ 包含于这些 $X$ 的交：
+\[
+F(B)\subseteq\bigcap\{X\subseteq A\mid F(X)\subseteq X\}=B.
+\]
+
+\emph{(2) 证明 $B\subseteq F(B)$。}
+由上一步已知 $F(B)\subseteq B$，于是再用单调性：
+\[
+F(F(B))\subseteq F(B),
+\]
+这说明 $F(B)$ 也满足性质 $F(X)\subseteq X$，因此 $F(B)$ 也是定义 $B$ 的族集合中的一个元素。
+因为交集 $B$ 必为该族中任一集合的子集，特别地
+\[
+B\subseteq F(B).
+\]
+合并两边包含关系得 $F(B)=B$。
+
+接着证 $F(C)=C$。
+
+\emph{(3) 证明 $C\subseteq F(C)$。}
+若 $X\subseteq A$ 且 $X\subseteq F(X)$，则显然 $X\subseteq C$，由单调性得
+\[
+F(X)\subseteq F(C).
+\]
+又因 $X\subseteq F(X)$，故
+\[
+X\subseteq F(X)\subseteq F(C)\implies X\subseteq F(C).
+\]
+所有这样的 $X$ 的并即为 $C$，于是
+\[
+C=\bigcup\{X\subseteq A\mid X\subseteq F(X)\}\subseteq F(C).
+\]
+
+\emph{(4) 证明 $F(C)\subseteq C$。}
+由上一步得到 $C\subseteq F(C)$，再用单调性：
+\[
+F(C)\subseteq F(F(C)),
+\]
+从而 $F(C)$ 也满足性质 $X\subseteq F(X)$，即 $F(C)$ 也是定义 $C$ 的那族集合中的一个元素。
+因此 $F(C)$ 被包含在这些集合的并 $C$ 中：
+\[
+F(C)\subseteq C.
+\]
+两边合并得 $F(C)=C$。
+
+\bigskip
+
+\textbf{(b) 若 $F(X)=X$，证明 $B\subseteq X\subseteq C$。}
+
+由 $F(X)=X$ 可得
+\[
+F(X)\subseteq X,\qquad X\subseteq F(X).
+\]
+于是 $X$ 既属于集合族
+\[
+\{Y\subseteq A\mid F(Y)\subseteq Y\},
+\]
+又属于集合族
+\[
+\{Y\subseteq A\mid Y\subseteq F(Y)\}.
+\]
+
+由 $B$ 的定义，$B$ 是第一族集合的交，故交集必被每个成员包含，特别地
+\[
+B\subseteq X.
+\]
+而 $C$ 是第二族集合的并，因此每个成员都包含于并，特别地
+\[
+X\subseteq C.
+\]
+
+综上，若 $F(X)=X$，则必有
+\[
+B\subseteq X\subseteq C.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%
+\begin{ot}[自然数]
+	介绍如何使用集合定义 (不限于):
+	\begin{itemize}
+		\item 自然数
+		\item 自然数上的大小关系
+		\item 自然数上的运算
+	\end{itemize}
+	
+	\noindent 参考资料:
+	\begin{itemize}
+		\item \href{https://en.wikipedia.org/wiki/Natural\_number}{Natural number @ wiki}
+	\end{itemize}
+\end{ot}
+
+% \begin{solution}
+	% \end{solution}
+%%%%%%%%%%%%%%%
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%
+\begin{ot}[$\mu$-递归函数]
+	简要介绍$\mu$-递归函数(General recursive function)及其相关概念。
+	
+	\noindent 参考资料:
+	\begin{itemize}
+		\item \href{https://en.wikipedia.org/wiki/General_recursive_function}{General recursive function @ wiki}
+	\end{itemize}
+\end{ot}
+
+% \begin{solution}
+	% \end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+
+\begincorrection
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

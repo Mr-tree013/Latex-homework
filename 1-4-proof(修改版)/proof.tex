@@ -1,0 +1,382 @@
+% 1-3-proof.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第4讲: 常用的证明方法}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \mfigcap{width = 1.00\textwidth}{figs/dominoeffect}{数学归纳法的``多米诺骨牌效应''}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.60\textwidth}{\large 
+    \begin{itemize}
+      \item 反证法是你最好的朋友
+      \item 数学归纳法是你最最好的朋友
+      \item 鸽笼原理, 哦, 有点高冷, 这个朋友不好交
+            {(看似具体, 实则抽象; 看似容易, 实则困难)}
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem $5.12$: $3k + 2$]
+\end{problem}
+
+\begin{remark}
+本题参考了xx资料（网页链接）。本题与xx同学讨论。
+\end{remark}
+
+\begin{solution}
+\textbf{证明：}
+
+
+\begin{itemize}
+      \item $\because$ 当$n \equiv 0 \pmod{3}$时,记$n=3m$
+
+      
+      $\therefore n^2=9m^2 \equiv 0 \pmod{3}$
+      不符合$n^2=3k+2$
+
+       \item$ \because $当$n \equiv \pm 1 \pmod{3}$时,记$n=3m$
+
+      
+      $\therefore n^2=9m^2 \pm 3m + 1 \equiv 1 \pmod{3}$
+      不符合$n^2=3k+2$
+
+      
+      \end{itemize}
+      \textbf{综上所述：}
+
+    所有$n \in \mathrm{Z}$,都不满足$n^2=3k+2$
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem $5.24$: Squaring]
+\end{problem}
+
+\begin{solution}
+
+ \begin{enumerate}[(1)]
+    \item 任意正整数的平方都可以被拆解为两个不为零的有理数的平方和。
+
+    \item \textbf{注意到:}\\
+    
+    \[
+n^2=(\frac{n^3-n}{n^2+1})^2 + (\frac{2n^2}{n^2+1})^2  (\forall n \in \mathrm{Z} 且 n >1)
+\]
+
+\textbf{特别地，当n=1时}\\
+\[
+   1^2=(\frac{3}{5})^2 + (\frac{4}{5})^2
+\]
+所以，对任意正整数，均能构造出合适的两个有理数，使该正整数的平方等于两个有理数的平方之和
+    \end{enumerate}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Primes 3 (Mod 4) Theorem]
+  请证明: There are infinitely many primes 
+  that are congruent to 3 modulo 4.
+\end{problem}
+
+\begin{solution}
+假设只存在有限个$4k+3$型质数，将其枚举，从小到大分别记为$P_{1},P_{2},P_{3},...,P_{n}$,构造：\\
+$$P=4P_{2}P_{3}...P_{n}+3$$   \\
+注意到，此时$P_{1},P_{2},P_{3},...,P_{n}$均不能整除P,如果P是一个质数，这和假设矛盾。\\
+如果P是一个合数,因为P是奇数，则P的所有因数中仅能含有$4k+1$型质数。\\
+已知：任意两个$4k+1$型正整数相乘，结果仍然是$4k+1$型正整数，与P为$4k+3$型正整数矛盾。\\
+故假设不成立，存在无限个$4k+3$型质数
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[改编自 UD Problem $18.20$ 与 UD Problem $18.26$]
+  请证明: 
+  \begin{enumerate}[(1)]
+    \item ``The first principle of mathematical induction'' (Theorem $18.1$)
+      与 ``The second principle of mathematical induction'' (Theorem $18.9$) 等价。
+    \item ``The second principle of mathematical induction'' 蕴含 
+      ``Well-ordering principles of the natural numbers'' (in Chapter 12)。
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+\begin{enumerate}[(1)]
+\item
+\begin{itemize}
+      \item 第一数学归纳法：\\
+给定一组关于自然数n>=1的命题S（n），假设:\\
+(i) 基础步骤：S(1)成立；\\
+(ii) 归纳步骤：若S(k)成立，则S(k+1)也成立。\\
+那么对一切整数n>=1,S(n)都成立。\\
+\item 第二数学归纳法：\\
+给定一组关于自然数n>=1的命题S（n），假设\\
+基础步骤：S(1)成立；\\
+(i) 基础步骤：S(1)成立；\\
+(ii) 归纳步骤：若对n的所有前导k有S(k)成立，则S(n)也成立。\\
+那么对一切整数n>=1,S(n)都成立。\\
+\end{itemize}
+\begin{proof}
+    明显第二归纳法有一个更强的归纳假设，也就是说如果一个命题能够被第一归纳法证明，那么它一定能被第二归纳法证明。\\
+    设集合A包含所有能被第一归纳法证明的命题，集合B包含所有能被第二归纳法证明的命题。\\
+    任意命题x属于A，那么显然它一定属于B，这样A就是B的子集\\
+    证明等价性还需要证明第一归纳法能推出第二归纳法，即证明B是A的子集。\\
+    现在任取B中的一个命题序列p，由第二归纳法可知:\\
+    p(1)成立，$p(1)\wedge p(2)\wedge ...\wedge p(k-1)$可以推出p(k)\\
+    现在构造新的命题q(n)=$p(1)\wedge p(2)\wedge...\wedge p(n)$\\
+    则q(k-1)可以推出q(k)，并且q(1)=p(1)成立\\
+    这说明命题q能被第一归纳法证明，而命题q成立，p肯定成立\\
+    所以p能被第一归纳法证明，则p属于A，说明B是A的子集\\
+    则第一归纳法也能推出第二归纳法。这样两种归纳法就是等价的。\\
+\end{proof}
+
+\item 由良序原则可知：自然数集N的每个非空子集C中都含有一个最小整数。\\
+假设C是使得命题序列S（n）为假命题的所有正整数n构成的集合\\
+根据良序原则，C中一定含有最小整数。\\
+设它为m，因为S（1）是成立的，所以m必定大于等于2，m-1大于等于1。\\
+现在S(m)为假命题，由于m最小整数，所以S(m-1)就为真命题\\
+而根据第一归纳法的归纳步骤，若S(m-1)成立则S(m)成立\\
+这与S(m)为假命题矛盾，所以C是空集，即满足第一数学归纳法条件的命题序列都成立。\\
+根据第一问的证明，第一数学归纳法和第二数学归纳法等价。\\
+所以良序原理$\to$ 第二数学归纳法成立。
+
+\end{enumerate}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Lines in the Plane]
+  \begin{enumerate}[(1)]
+    \item What is the maximum number $L_n$ of regions 
+      determined by $n$ straight lines in the plane?
+      \mfigcap{width = 1.00\textwidth}{figs/straight-line-ln}{Examples for $L_0$, $L_1$, and $L_2$.}
+      (注: 直线两端可以无限延长)
+    \item What is the maximum number $Z_n$ of regions 
+      determined by $n$ bent lines, each containing one ``zig'', 
+      in the plane?
+      \mfigcap{width = 1.00\textwidth}{figs/bent-line-zn}{Examples for $Z_1$ and $Z_2$.}
+      (注: 两端可以无限延长)
+    \item What's the maximum number $ZZ_n$ of regions
+      determined by $n$ ``zig-zag'' lines in the plane?
+      \mfigcap{width = 1.00\textwidth}{figs/zigzag-zzn}{Example for $ZZ_2$.}
+      (注: 两端可以无限延长)
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+
+
+考虑线的特性，任意一根线的两侧一定属于不同区域，任意两条线相交都会产生交点，而与其说区域是无限长的线分割成的，比如说是在新添线上的许多段线段分割已有区域不断增加的。所以，根据线段都有两个端点，\textbf{分析可知，新增线段上每多与已有直线产生一个交点，就意味着，这条线能多将已有区域进行新的一次划分。新增区域数=新增线交点+1}
+    
+    \begin{enumerate}[(1)]
+\item 第n根直线加上后，最多和前n-1条直线产生n-1个交点，故新增区域最多n个。则$L_{n}=L_{n-1}+(n-1)+1$对任意n恒成立，计算可知：\[
+L_{n}=\frac{n(n+1)}{2}+1
+\]
+
+    
+    \item 易知两个角之间最多产生4个交点，所以$L_{n}=L_{n-1}+4(n-1)+1$对任意n恒成立，计算可知：\[
+L_{n}=2n^2-n+1
+\]
+
+    
+    \item 显然两个Z型折线之间最多产生9个交点，所以$L_{n}=L_{n-1}+9(n-1)+1$对任意n恒成立,计算可知\[
+L_{n}=\frac{9n^2-7n+2}{2}
+\]
+\end{enumerate}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[ES Problem $24.4$: Distance in Square]
+\end{problem}
+
+\begin{solution}
+
+将该1*1大小的正方形分为四个0.5*0.5的小正方形，由抽屉原理可知，五个点分入四个小正方形区域，必然存在两个点在同一个区域。\\
+而在同一个小正方形区域中，最长的线段长为$\frac{\sqrt{2}}{2}$.\\
+所以，这五个点之间的最小距离一定不大于$\frac{\sqrt{2}}{2}$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[ES Problem $24.6$: Lattice Points]
+\end{problem}
+
+\textbf{命题：在空间直角坐标系中的任意9个位于整点的顶点两两相连，至少存在一条线，满足这条线的中点也是整点}
+\begin{proof}
+    对空间直角坐标系中的整点进行划分：\\
+    （奇数，奇数，奇数）（奇数，奇数，偶数）\\
+    （奇数，偶数，奇数）（偶数，奇数，奇数）\\
+    （偶数，偶数，奇数）（偶数，奇数，偶数）\\
+    （奇数，偶数，偶数）（偶数，偶数，偶数）\\
+    由抽屉原理可知，任取9个点，必然有至少两个点在同一个类别下，由奇偶性分析可知，这两个点的中点一定是整点。\\
+    
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[ES Problem $24.7$: Monotone Subsequence]
+\end{problem}
+
+\begin{solution}
+\textbf{(3 2 1 6 5 4 9 8 7)}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Numbers]
+  Suppose $A \subseteq \set{1, 2, \cdots, 2n}$ with $|A| = n + 1$.
+  Please prove that:
+  \mfig{width = 0.70\textwidth}{figs/pigeon-hole-principle}
+  \begin{enumerate}[(1)]
+    \item There are two numbers in $A$ which are relatively prime (互素).
+    \item There are two numbers in $A$ such that one divides (整除) the other.
+  \end{enumerate}
+\end{problem}
+
+\begin{solution}
+
+\begin{enumerate}[(1)]
+    \item 显然的，在2n个数里面选择n+1个数，由抽屉原理可知，其中至少会有连续的两个数同时被选择。由最大公约数的相关性质可知：\\
+    \[(i,i+1)=(i,1)=1\]
+    即连续的两个数一定互素，所以这n+1个数里必然存在互素的两个数。
+    
+    \item 集合\(\{1, 2, \dots, 2n\}\)中所有数的奇数部分只能是\(1, 3, 5, \dots, 2n-1\)（共n个不同的奇数）。以 “奇数部分” 为标准，将\(\{1, 2, \dots, 2n\}\)分成n个 “鸽巢”：\\
+    奇数部分为 1：\(\{1, 2, 4, 8, \dots, 2^k \}\)（所有 2 的幂）；\\
+    奇数部分为 3：\(\{3, 6, 12, 24, \dots, 3 \cdot 2^k \}\)；\\
+    ...\\
+    奇数部分为\(2n-1\)：\(\{2n-1\}\)（仅自身，因\((2n-1) \cdot 2 = 4n-2 > 2n\)）。\\
+    应用抽屉原理：\\
+    已知\(|A| = n+1\)，需将\(n+1\)个元素放入n个 “奇数部分鸽巢” 中。\\
+    根据抽屉原理，至少有一个鸽巢包含A中的两个元素，设为a和b。由于a和b的奇数部分相同，不妨设：\(a = 2^k \cdot t\)，\(b = 2^l \cdot t\)（t为奇数，\(k \neq l\)）。若\(k < l\)，则\(b = a \cdot 2^{l-k}\)，即\(a \mid b\)；若\(l < k\)，则\(a = b \cdot 2^{k-l}\)，即\(b \mid a\)。\\
+    因此，A中存在两个数，其中一个整除另一个。
+
+    \end{enumerate}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%
+\begin{ot}[Color Balls]
+  Each of eight boxes contains six balls. 
+  Each ball has been colored with one of $n$ colors, such that no two balls in the same box are the same color, and no two colors occur together in more than one box. 
+  Determine, with justification, the smallest integer $n$ for which this is possible.
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://artofproblemsolving.com/wiki/index.php/2001_USAMO_Problems/Problem_1}{2001\_USAMO\_Problem-1}
+  \end{itemize}
+\end{ot}
+
+\begin{solution}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{ot}[Double Counting]
+  ``Double Counting'' 是一种神奇、漂亮的组合证明技巧。
+  请了解 Double Counting 并以 ``Counting Trees'' 为例介绍这种证明技巧。
+
+  \noindent 参考资料:
+  \mfigcap{width = 0.95\textwidth}{figs/good-will-hunting-counting-trees}{电影《心灵捕手》截图}
+  \begin{itemize}
+    \item 电影 ``Good Will Hunting'' (心灵捕手)
+    \item Chapter 30 ``Cayley's formula for the number of trees''
+      of ``Proofs from THE BOOK'' (Fourth Edition)
+    \item \href{https://en.wikipedia.org/wiki/Double\_counting\_(proof\_technique)#Counting\_trees}{Counting trees @ wiki}
+  \end{itemize}
+\end{ot}
+
+\begin{solution}
+
+\subsection*{Double Counting 证明技巧简介}
+
+Double Counting（双重计数）：针对同一个有限集合（或事件），从两个不同的角度进行计数，从而证明两个看似不同的表达式实际上相等。这种方法避免复杂的代数运算，通过“计数”的直观性来揭示隐藏的等式关系。
+
+由题意，下以“Counting Trees”（计数树）为例，介绍 Double Counting 的应用，且这个例子证明了著名的 \textbf{Cayley's 公式}：对于 $n$ 个标记顶点（即顶点有标签，如 $1, 2, \dots, n$），形成的无向连通无环图（即树）的数量 $T_n$ 满足 $T_n = n^{n-2}$。这个公式由 Arthur Cayley 于 1889 年提出，是图论中的基石。
+
+\textbf{Pitman 的 Double Counting 证明}
+
+Jim Pitman 给出的 Double Counting 证明非常形象：它通过计数“从空图逐步添加有向边序列，形成根树”的方式来实现。注意，这里考虑的是\textbf{根树}（rooted tree），有向边指向远离根的方向。我们将这个序列的数量从两种角度计数，从而导出 $T_n = n^{n-2}$。
+
+\textbf{第一种计数方式：从树出发}
+\begin{itemize}
+    \item 首先，选择一个无根树：有 $T_n$ 种选择。
+    \item 然后，选择这个树的根：有 $n$ 个顶点可选。
+    \item 最后，对于树的 $n-1$ 条边（已定向远离根），排列添加这些边的顺序：有 $(n-1)!$ 种序列。
+\end{itemize}
+因此，总序列数为：
+\[
+T_n \cdot n \cdot (n-1)! = T_n \cdot n!
+\]
+
+\textbf{第二种计数方式：逐步添加边}
+\begin{itemize}
+    \item 从空图（$n$ 个孤立顶点）开始，逐步添加 $n-1$ 条有向边，直到形成一个根树。
+    \item 假设已添加 $n-k$ 条边，此时图是一个有 $k$ 个根树的根森林（rooted forest）。
+    \item 添加下一条边的选择：起始顶点有 $n$ 个可选，终止顶点必须是其他 $k-1$ 个树的根（不能是起始顶点所在树的根，以避免成~环）。因此，有 $n(k-1)$ 种选择。
+    \item 从 $k=n$（初始空图）到 $k=2$（添加最后一条边），乘积为：
+    \[
+    \prod_{k=2}^{n} n(k-1) = n^{n-1} \cdot (n-1)! = n^{n-2} \cdot n!
+    \]
+\end{itemize}
+
+\textbf{等式成立}
+两种计数方式计算的是同一个集合（形成根树的边序列），因此：
+\[
+T_n \cdot n! = n^{n-2} \cdot n!
+\]
+两边同时除以 $n!$（$n \geq 1$ 时非零），得 $T_n = n^{n-2}$。
+
+这个证明还能进行拓展，它不仅证明了公式，还自然推广到计数 $k$ 棵根树的根森林的数量为 $k n^{n-k-1}$。通过 Double Counting，我们可以避免直接枚举树的复杂性，而是巧妙地“桥接”了树与序列之间的关系。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+\begincorrection
+
+\begin{problem-non}[1-1-1]
+\end{problem-non}
+
+\begin{cause}
+\end{cause}
+
+\begin{revision}
+\end{revision}
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+%你可以写
+%~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+%\begin{itemize}
+%  \item 对课程及教师的建议与意见
+%  \item 教材中不理解的内容
+%  \item 希望深入了解的内容
+%  \item $\cdots$
+%\end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

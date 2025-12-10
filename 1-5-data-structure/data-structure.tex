@@ -1,0 +1,279 @@
+% 1-5-data-structure.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第5讲: 数据结构}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \mfig{width = 1.30\textwidth}{figs/data-structure-linus}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.32\textwidth}{\large 
+    \begin{itemize}
+      \item 数据之美，在于结构
+      \item 掌握基础的数据结构
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.11: Generating Permutations]
+\end{problem}
+
+\begin{solution}
+
+算法设计（排列并输出$A_{N}$）：\\
+（1）比较n的值；\\
+    （1.1）如果：N=1，则生成排列：$A_{1}$（即$\lbrace 1 \rbrace$）；\\
+    （1.2）否则（即N>1时），生成$A_{N-1}$；\\
+（2）建立变量i=0，进行n+1次操作，直到i=n；\\
+      (2.1)排列$A_{N-1}$的前i位；\\
+     （2.2）排列 N ；\\
+      (2.3)排列$A_{N-1}$的第i+1到第N位；\\
+     （2.4）i的值增加1;\\
+（3）将n次操作的结果，生成为$A_{N}$\\
+（4）输出$A_{N}$\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.12 (a: III; b; c): Examples for Generating Permutations via Stack]
+\end{problem}
+
+\begin{solution}
+
+(a:Ⅲ)(3, 5, 7, 6, 8, 4, 9, 2, 10, 1)\\
+
+生成方法如下所示：\\
+输出3：\textbf{read}(x),
+\textbf{push}(X, S),
+\textbf{read}(x),
+\textbf{push}(X, S),
+\textbf{read}(x),
+\textbf{print}(X ),\\
+输出5：\textbf{read}(x),
+\textbf{push}(X, S),
+\textbf{read}(x),
+\textbf{print}(X ),\\
+输出7：\textbf{read}(x),
+\textbf{push}(X, S),
+\textbf{read}(x),
+\textbf{print}(X ),\\
+输出6：\textbf{pop}(X, S),
+\textbf{print}(X ),\\
+输出8：\textbf{read}(x),
+\textbf{print}(X ),\\
+输出4：\textbf{pop}(X, S),
+\textbf{print}(X ),\\
+输出9：\textbf{read}(x),
+\textbf{print}(X ),\\
+输出2：\textbf{pop}(X, S),
+\textbf{print}(X ),\\
+输出10：\textbf{read}(x),
+\textbf{print}(X ),\\
+输出1：\textbf{pop}(X, S),
+\textbf{print}(X ),\\
+
+(b)\\
+由堆栈的结构可知，当读取k时，前k-1个数要么已经输出，要么已经压入栈中。因此，此时前k-1个数还压在栈中的，必定是按顺序读取的，输出时也是必定倒序输出的。所以我们说：k之后比k小的数据必须倒序输出\\
+i. (3, 1, 2).\\
+在3出现后1,2，却是正序输出，矛盾；\\
+ii. (4, 5, 3, 7, 2, 1, 6)\\
+在7出现后，2,6，却是正序输出，矛盾；\\
+
+(c)\\
+因为堆能生成的排列数等于卡特兰数（见选做题）,而：\\
+\[
+4!-\frac{C_{8}^{4}}{5}=10
+\]
+则有10个排列不能由堆生成。\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.13: Algorithms for Generating Permutations via Stack]
+\end{problem}
+
+\begin{solution}
+由上分析可知，能由堆排序生成的序列只需要满足，k之后比k小的数据必须倒序输出。而一个满足这一条件的序列，很容易便能完成输出。所以我们将判断是否可生成的算法和输出如何完成这一序列的操作的算法分开完成。\\
+（1）建立变量bool，输入序列$A_{N}$和N，将指针指向第一位\\
+（2）建立一个长为N的数组T，记录指针已经经历过的数据\\
+（3）将指针所指的数字与下一个数字比较，重复操作N次；\\
+    （3.1）如果下一个数字大于等于指针所指元素-1的值，则将指针所指数据在T中记录为“在”，并将指针后移一位；\\
+    （3.2）如果下一个数字小于指针所指元素-1的值，检查这两个数之间的所有数的状态是否都为“在”\\
+    （3.2.1）若都为“在”，则将指针所指数据在T中记录为“在”，并将指针后移一位；\\
+    （3.2.2）若存在数据的状态为“不在”，则将bool赋值为False，并终止循环，跳转到第5步\\
+（4）将bool赋值为 True\\
+（5）删除数组T，建立变量X（用作下方输出）\\
+（6）检验bool值\\
+（6.1）若bool值为False，输出“不能由堆栈生成”并终止程序\\
+（6.2）若bool值为True，再次将序列$A_{N}$的指针指向第一位\\
+（7）建立变量Max（初始为零），记录目前输出过的数据中的最大值\\
+（8）将指针所指向的值（K）和Max进行比较，重复操作n次\\
+    (7.1)若K > Max，
+    （7.1.1）输出\textbf{read}(x),\textbf{push}(X, S) ，重复（X - Max-1）次 ,\\
+    （7.1.2）输出一次\textbf{read}(X),\textbf{print}(X)\\
+    （7.1.3）将K赋值给Max\\
+    (7.2)若K < Max, 输出一次\textbf{pop}(X, S)，\textbf{print}(X)\\
+    
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.14 (b, c): Generating Permutations via Queue]
+\end{problem}
+
+\begin{solution}
+（b）\\
+将两个堆栈分别记为$S_{1}$与$S_{2}$，不妨先将所有数据放在$S_{1}$中\\
+记序列下一个应该填入的数为k，设此时数k在$S_{1}$的从上向下第$i_{k}$位\\
+进行以下操作：\\
+\textbf{pop}($S_{2}$，$S_{1}$）重复$i_{k}-1$次\\
+\textbf{pop}(x，$S_{1}$)\\
+\textbf{print}(X)\\
+\textbf{pop}($S_{1}$，$S_{2}$）重复$i_{k}-1$次\\
+易知，这样的操作能在不改变其他所有数的相对关系的情况下将k输出，将上述过程重复n次，就能输出所有要求的序列。\\
+(c)\\
+记所使用的队列为Q,不妨先将所有数据储存到Q中\\
+记序列下一个应该填入的数为k，设此时数k在Q的从前到后第$i_{k}$位\\
+进行以下操作：\\
+（\textbf{remove}(X,Q)，\textbf{add}(X,Q)）重复$i_{k}-1$次\\
+\textbf{remove}(X,Q)，\textbf{print}(X)\\
+易知，这样操作可以在保证所有原先在Q中的数据除k外仍在Q中，且输出k。\\
+重复上述操作n次，就能输出所有要求的序列。\\
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.16: Treesort]
+\end{problem}
+
+\begin{solution}
+（a）\\
+(1)输入第一个数，将这个数作为根，存储在变量root中。\\
+（2）输入后续的数，每输入一个进行以下操作，直到数列输入完毕\\
+（2.1）将输入的数存储在变量X中，在树上找到位置R（R初始化为root），重复以下操作直到X填充到树上：\\
+（2.1.1）若R位置为空树时，将X的值填入R。\\
+（2.1.2）若X＜R，令R=R的左节点\\
+（2.1.3）若X＞=R，令R=R的右节点\\
+（b）\\
+会输出树上所有元素的单调递减排序方式。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Generating Permutations via Stack]
+  How many permutations of $A_n$ can be obtained by a stack?
+\end{problem}
+
+\begin{solution}
+\[
+A_{n}=\frac{C_{2n}^{n}}{n+1}
+\] 理由如下：\\
+用堆栈输出序列可以简化为两个操作：
+（1）in：将一个新的元素压入堆栈中；\\
+（2）out：将堆栈最上方的元素输出；\\
+
+
+很明显，因为堆栈中的元素数量不能为负数，将in视作元素数量加一，out视作元素数量减一，则in的数量一定不小于out。且最终in和out的数量相等\\
+
+
+另一方面，任何一个能被堆栈输出的序列一定可以被一串in和out表示出来，而一个满足in和out总数量相等，且其包含第一项的子串和一定不小于0的in/out串一定能输出一个序列。所以输出序列和符合条件的in/out串一一对应，组合数相等。\\
+
+问题转化为求这样的in/out串有多少种。转化这个问题，建立一个直角坐标系，放置一个动点P在原点。视in为P向右移格，out为向上移一格，问题可以转化为：不超出y=x这条直线到达点（n，n）的路线数有多少种。\\
+
+由卡特兰数的相关知识可知，路线数共有$\frac{C_{2n}^{n}}{n+1}$种，因此得证。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+\mfig{width = 0.85\textwidth}{figs/boring-teachers}
+{\bf 注意:} 本周的两个OT都是介绍程序设计语言的特性。
+平铺直叙的介绍方式很容易让听众精神涣散。
+你需要思考如何才能让大家对你以及你所讲解的知识保持兴趣。
+
+%%%%%%%%%%%%%%%
+\begin{ot}[Pointers and Arrays]
+  介绍 C/C++ 语言中的指针与数组, 如 (不限于):
+  \begin{itemize}
+    \item 指针的基本概念
+    \item 数组的声明与使用
+    \item 指针与数组的关系
+    \item 多维数组
+  \end{itemize}
+
+  \noindent 参考资料
+  \begin{itemize}
+    \item \href{http://cslabcms.nju.edu.cn/problem\_solving/images/c/cc/The\_C\_Programming\_Language\_\%282nd\_Edition\_Ritchie\_Kernighan\%29.pdf}{Chapter 5 of ``K\&R: The C Programming Language (2nd Edition)''}
+    \item \href{http://cslabcms.nju.edu.cn/problem\_solving/images/5/53/Understanding\_and\_Using\_C\_Pointers\_\%28Richard\_Reese\%29.pdf}{Chapter 4 of ``Understanding and Using C Pointers''}
+    \item \href{http://ptgmedia.pearsoncmg.com/images/9780321714114/samplepages/0321714113.pdf}{Sections 3.5 and 3.6 of ``C++ Primer (5th Edition)''}
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%
+\begin{ot}[Sequential Containers in C++ STL]
+  请介绍 C++ STL 中的顺序存储容器 
+  (\texttt{vector}, \texttt{deque}, \texttt{list}, \texttt{forward\_list}, \texttt{string}) 的用法。
+  \mfig{width = 0.70\textwidth}{figs/data-structure-first}
+
+  \noindent 要求:
+  \begin{itemize}
+    \item 不要引入过多的概念，报告的目的是让大家掌握这些基础容器的用法 (目前不必了解过多技术细节)
+  \end{itemize}
+
+  \noindent 参考资料
+  \begin{itemize}
+    \item \href{http://ptgmedia.pearsoncmg.com/images/9780321714114/samplepages/0321714113.pdf}{Chapters 3 and 9 of ``C++ Primer (5th Edition)''}
+    \item \href{https://en.wikipedia.org/wiki/Sequence\_container\_(C\%2B\%2B)}{Sequence container (C++) @ wiki}
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+
+\begincorrection
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

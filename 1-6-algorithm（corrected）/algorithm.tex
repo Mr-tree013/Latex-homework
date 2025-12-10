@@ -1,0 +1,269 @@
+% 1-4-algorithm.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第6讲: 基本的算法结构}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \mfig{width = 1.00\textwidth}{figs/knuth-beauty}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.65\textwidth}{\large 
+    \begin{itemize}
+      \item 复杂的程序来源于简单的结构。
+      \item 少即是多 (Less is More), 其它的都可以模拟。
+      \item \red{注意: 请写伪代码，不要写可执行代码。}
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.2: Bubblesort]
+\end{problem}
+
+\begin{solution}
+（1）每次进行一次外循环，可以将数列中第k大的数据排列在第k个位置，重复n-1次后，自然可以将前n-1个数都排列在正确的位置上。则第n个数，即最小的数，自然只能处于最小的一位。\\
+（2）程序如下所示:\\
+(1)做以下操作N-1次\\
+（1.1）指针指向第一位；\\
+（1.2）建立变量K（初始化K=N）；\\
+（1.3）进行以下操作K-1次；\\
+（1.3.1）将指向的元素与下一个元素进行比较;\\
+（1.3.2）如果比较的元素顺序错误，则交换它们;\\
+（1.3.3）指针指向下一个元素；\\
+（1.4）K的值减1\\
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.4: Sum-Product]
+\end{problem}
+
+\begin{solution}
+（a）程序如下所示：\\
+（1）将指针指向第一位；\\
+（2）建立变量X=0，S=0，P=1；\\
+（3）做以下操作N次；\\
+（3.1）将指针所指的数赋值给X；\\
+（3.2）若X是奇数，P乘上X；\\
+（3.3）若X是偶数，S加上X；\\
+（3.4）指针后移一位；\\
+（4）输出S，P；\\
+
+（b）程序如下所示：\\
+（1）将指针指向第一位；\\
+（2）建立变量X=0，S=0，P=1；\\
+（3）将指针所指的数赋值给X；\\
+（4）若X是奇数，P乘上X，指针后移一位，goto（3）；\\
+（5）否则，S加上X，指针后移一位，goto（3）；\\
+（6）输出S，P；
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.7: Factorial]
+\end{problem}
+
+\begin{solution}
+
+
+（a）程序如下所示；\\
+（1）建立变量X=1，P=1；\\
+（2）重复进行下列操作N次；\\
+（2.1）P乘上X；\\
+（2.2）X加上1；\\
+（3）输出P；\\
+
+（b）程序如下所示：\\
+子列程——计算N！：\\
+ (1)若N=1,返回N；\\
+ （2）否则，使用子列程——计算（N-1）！\\
+ （3）返回 N*X；\\
+ 
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.5: Simulation]
+\end{problem}
+
+\begin{solution}
+（a）用 “while-do” 循环模拟 “for-do” 循环\\
+“for-do” 循环通常形式为：for (初始化; 条件; 更新) do 循环体\\
+可用 “while-do” 循环模拟如下：\\
+执行初始化操作；\\
+使用while (条件) do：\\
+执行循环体；\\
+执行更新操作。\\
+
+(b) 模拟 “if (条件) then 语句块 1 else 语句块 2”\\
+思路：先执行 “语句块 1”（若条件成立），再通过另一个循环执行 “语句块 2”（若条件不成立），均用临时变量控制单次执行。\\步骤：\\
+定义flag1 = true，flag2 = true；\\
+用while (条件 and flag1) do执行语句块 1，并设flag1 = false；\\
+用while (not 条件 and flag2) do执行语句块 2，并设flag2 = false。\\
+
+（c）用 “if-then” 和 “goto” 语句模拟 “while-do” 循环\\
+“while-do” 循环形式：while (条件) do 循环体模拟思路：\\通过标签和跳转实现循环的 “条件判断→执行体→回跳” 逻辑。\\步骤：\\
+定义标签START（循环开始处）；\\
+在START处用if (not 条件) then goto END（若条件不成立，跳出循环）；\\
+执行循环体；\\
+用goto START（回到条件判断处，形成循环）；\\
+定义标签END（循环结束处）。\\
+
+（d）用 “repeat-until” 循环和 “if-then” 语句模拟 “while-do” 循环\\
+“while-do” 循环是 “先判断后执行”，“repeat-until” 是 “先执行后判断”，需通过 “if-then” 提前跳出以匹配逻辑。\\步骤：\\
+用if (not 条件) then goto END（若初始条件不成立，直接跳出，避免执行循环体）；\\
+用repeat执行循环体；\\
+在until后判断not 条件（即当条件不成立时退出循环）；\\
+定义END（循环结束处）。\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 2.8: Simulation]
+\end{problem}
+
+\begin{solution}
+抽象“while-do” 循环的基本形式为：while (条件P) do { 循环体S }\\
+其执行逻辑是：先判断条件 P，若为真则执行循环体 S，然后重复判断条件 P；若为假则退出循环。\\
+用条件语句和递归模拟的步骤如下：\\
+定义一个递归过程（函数），例如Loop()，用于模拟循环的重复执行。\\
+在递归过程内部，首先用条件语句（if-then） 判断循环条件 P：\\
+若条件 P 为假：直接终止递归（对应循环退出）。\\
+若条件 P 为真：先执行循环体 S，然后递归调用自身（Loop ()），从而重复执行 “判断条件→执行体” 的逻辑（对应循环的重复）。\\
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Iteration 的表达能力]
+  \mfig{width = 0.80\textwidth}{figs/difficult}
+  DH 教材上介绍了两类迭代 (Iteration) 结构:
+  Bounded Iteration 与 Unbounded Iteration。
+  请查阅资料并思考，为何需要 Unbounded Iteration?
+\end{problem}
+
+\begin{solution}
+无界迭代（Unbounded Iteration）的存在主要是为了解决那些无法预先确定迭代次数的问题。核心价值在于处理动态、不确定或持续运行的场景。\\
+
+ 1. 应对“未知终止条件”的场景\\
+许多问题的终止条件无法通过预先计算确定，只能通过迭代过程中的动态状态判断。例如需要根据输入操作判断是否需要开始和结束循环\\
+
+2. 避免“过度计算”或“计算不足”\\
+如果强行用有界迭代（Bounded Iteration，如`for`循环）处理：\\
+- 若预设的迭代次数过小，可能在任务完成前提前终止\\
+- 若预设次数过大，会导致资源浪费。\\
+无界迭代通过“条件驱动终止”（如`while True`配合`break`），能精准匹配实际需求，避免冗余或不足。\\
+
+3. 支持“无限序列”的处理\\
+某些算法或应用需要处理理论上无限的序列，例如：尝试找到最大的质数，需要在算力范围内不断穷举。\\
+
+4. 适应“动态逻辑变化”\\
+在复杂系统中，迭代的终止条件可能随运行时状态动态变化（如依赖外部系统反馈、实时计算的阈值）。无界迭代的灵活性允许在每次迭代中重新评估条件，而无需预先固化次数。\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%
+\begin{ot}[尾递归]
+  请介绍``尾递归'' (Tail Recursion)，如 (不限于):
+  \begin{itemize}
+    \item 概念
+    \item 举例 (正例与反例)
+    \item 与迭代的关系
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Tail\_call}{Tail call @ wiki}
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%
+\begin{ot}[结构化程序设计]
+  请介绍``结构化程序设计'' (Structured Programming)，如 (不限于):
+  \begin{itemize}
+    \item 概念
+    \item ``Structured program theorem'' 简介
+    \item 关于 ``goto'' 语句的争论
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Structured\_programming}{Structured programming @ wiki}
+    \item \href{https://en.wikipedia.org/wiki/Structured\_program\_theorem}{Structured program theorem @ wiki}
+    \item \href{https://homepages.cwi.nl/~storm/teaching/reader/Dijkstra68.pdf}{Edgar Dijkstra: Go To Statement Considered Harmful}
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+
+\begincorrection
+\begin{problem}[DH 2.4: Sum-Product]
+\end{problem}
+
+\begin{solution}
+（a）程序如下所示：\\
+（1）将指针指向第一位；\\
+（2）建立变量X=0，S=0，P=1；\\
+（3）做以下操作N次；\\
+（3.1）将指针所指的数赋值给X；\\
+（3.2）若X是奇数，P乘上X；\\
+（3.3）若X是偶数，S加上X；\\
+（3.4）指针后移一位；\\
+（4）输出S，P；\\
+
+（b）程序如下所示：\\
+（1）将指针指向第一位；\\
+（2）建立变量X=0，S=0，P=1；\\
+（3）将指针所指的数赋值给X；（此处为改正）\\
+（4） 若指针超过第N位，则 goto (7);\\
+（5）若X是奇数，P乘上X，指针后移一位，goto（3）；\\
+（6）否则，S加上X，指针后移一位，goto（3）；\\
+（7）输出S，P；\\
+
+\end{solution}
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

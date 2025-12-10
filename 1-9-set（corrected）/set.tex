@@ -1,0 +1,672 @@
+% 1-8-set.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第9讲: 集合及其运算}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \mfigcap{width = 1.00\textwidth}{figs/frege}{``左边说得在理, 我深有体会''}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.32\textwidth}{\large 
+    \begin{itemize}
+      \item 集合作为数学的基础
+      \item 基础不牢, 地动山摇
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 6.9 (f, g)]
+\end{problem}
+
+\begin{solution}
+（f）$( \mathrm{B} \cap \mathrm{C} )/\mathrm{A}$\\
+（g）$(( \mathrm{B} \cap \mathrm{C} )\cup(\mathrm{B} \cap \mathrm{A} )\cup(\mathrm{A} \cap \mathrm{C} ))/( \mathrm{B} \cap \mathrm{C} \cap \mathrm{A})$\\
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 7.1 (d, f)]
+\end{problem}
+
+\begin{solution}
+(d)\\
+
+
+假设$(X/B)\subseteq(X/A)$\\
+因为A，B是X的子集，所以任意x属于A，必然属于B或（X/B）\\
+若$x\in B$,则$A\subseteq B$显然成立\\
+若$x\in (X/B)$,由假设可知，$x\in (X/A)$，这与$x\in A$矛盾，舍去\\
+所以，$(X/B)\subseteq(X/A)$时$A\subseteq B$成立\\
+
+
+假设$A\subseteq B$\\
+因为A，B是X的子集，所以任意x属于(X/B),必然属于A或（X/A）\\
+若$x\in (X/A)$,则$(X/B)\subseteq(X/A)$显然成立\\
+若$x\in A$,由假设可知，$x\in B$，这与$x\in (X/B)$矛盾，舍去\\
+所以，$A\subseteq B$时$(X/B)\subseteq(X/A)$成立\\
+
+
+综上所述：
+$(X/B)\subseteq(X/A)$当且仅当$A\subseteq B$\\
+(f)\\
+显然有：$\mathrm{A}\cap\mathrm{B}\subseteq\mathrm{A}$和$\mathrm{A}\cap\mathrm{B}\subseteq\mathrm{B}\\$
+
+
+假设$B\subseteq A$\\
+因为对$\forall x \in (\mathrm{A}\cap\mathrm{B})$,都有$x \in \mathrm{B}$\\
+所以，$(\mathrm{A}\cap\mathrm{B})\subseteq \mathrm{B}$\\
+另一方面，对$x \in \mathrm{B}$，由假设可知，$x \in \mathrm{A}$。此时$x \in (\mathrm{A}\cap\mathrm{B}$)\\
+所以$ \mathrm{B} \subseteq (\mathrm{A}\cap\mathrm{B})$\\
+综上，当$B\subseteq A$时,$\mathrm{A}\cap\mathrm{B}=\mathrm{B}$成立\\
+
+
+假设$\mathrm{A}\cap\mathrm{B}=\mathrm{B}$\\
+则对$\forall x \in \mathrm{B}$,都有$x \in (\mathrm{A}\cap\mathrm{B})$\\
+则对$\forall x \in \mathrm{B}$,都有$x \in \mathrm{A}$\\
+所以，当$\mathrm{A}\cap\mathrm{B}=\mathrm{B}$时，都有$B\subseteq A$\\
+综上所述：
+$\mathrm{A}\cap\mathrm{B}=\mathrm{B}$当且仅当$B\subseteq A$\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 7.2]
+\end{problem}
+
+\begin{proof}
+设 $A \cap B = \varnothing$，  \\
+对任意 $x \in B$，因为 $A, B$ 是 $X$ 的子集，  \\
+则 $x \in A$ 或 $x \in (X \setminus A)$。  \\
+
+若 $x \in A$，由假设可知 $x \in \varnothing$，矛盾。  \\
+所以 $x \in (X \setminus A)$，  \\
+因此 $B \subseteq (X \setminus A)$。  \\
+
+假设 $B \subseteq (X \setminus A)$，  \\
+因为 $\varnothing \subseteq A \cap B$ 显然成立，  \\
+所以只需证 $A \cap B \subseteq \varnothing$。  \\
+
+对任意 $x \in (A \cap B)$，有 $x \in A$ 且 $x \in B$。  \\
+由假设知 $x \in (X \setminus A)$。  \\
+所以 $x \in A \cap (X \setminus A) = \varnothing$。  \\
+因此 $(A \cap B) \subseteq \varnothing$，故 $A \cap B = \varnothing$。\\  综上所述：  \\
+$A \cap B = \varnothing $当且仅当$ B \subseteq (X \setminus A).$\\
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 7.14]
+\end{problem}
+
+\begin{solution}
+(a)\ 证明两个集合 $A \setminus B$ 和 $B$ 是不相交的。\\
+
+设 $x \in (A \setminus B) \cap B$，则 $x \in A \setminus B$ 且 $x \in B$。  \\
+由 $x \in A \setminus B$ 可得 $x \in A$ 且 $x \notin B$。  \\
+这与 $x \in B$ 矛盾，因此 $(A \setminus B) \cap B = \varnothing$。  \\
+故 $A \setminus B$ 和 $B$ 不相交。\\
+
+(b)\ 证明 $A \cup B = (A \setminus B) \cup B$。\\
+
+首先证明$A \cup B \subseteq (A \setminus B) \cup B$：  \\
+任取 $x \in A \cup B$。  \\
+若 $x \in B$，显然 $x \in (A \setminus B) \cup B$。  \\
+若 $x \in A$ 且 $x \notin B$，则 $x \in A \setminus B$，  \\
+故 $x \in (A \setminus B) \cup B$。  \\
+因此 $A \cup B \subseteq (A \setminus B) \cup B$。\\
+
+再证明$(A \setminus B) \cup B \subseteq A \cup B$：  \\
+任取 $x \in (A \setminus B) \cup B$。  \\
+若 $x \in B$，则 $x \in A \cup B$；  \\
+若 $x \in A \setminus B$，则 $x \in A$，  \\
+因此 $x \in A \cup B$。  \\
+综上，$(A \setminus B) \cup B \subseteq A \cup B$。\\
+
+由此可得：\\
+$$A \cup B = (A \setminus B) \cup B.$$\\
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 7.19]
+\end{problem}
+
+\begin{proof}
+要证：
+\[
+A\cap\bigl(B^{c}\cap C^{c}\bigr)=\varnothing \quad\Longleftrightarrow\quad A\subseteq B\cup C.
+\]
+
+（$\Rightarrow$）设 \(A\cap(B^{c}\cap C^{c})=\varnothing\)。任取 \(x\in A\)。\\
+若 \(x\notin B\) 且 \(x\notin C\)，则 \(x\in B^{c}\cap C^{c}\)，从而
+\(x\in A\cap(B^{c}\cap C^{c})\)，与“交集为空”矛盾。\\
+故对任意 \(x\in A\)，必有 \(x\in B\) 或 \(x\in C\)，即 \(x\in B\cup C\)。
+因此 \(A\subseteq B\cup C\)。\\
+
+（$\Leftarrow$）设 \(A\subseteq B\cup C\)。若存在 \(x\in A\cap(B^{c}\cap C^{c})\)，\\
+则 \(x\in A\) 且 \(x\notin B, x\notin C\)，从而 \(x\notin B\cup C\)，\\
+这与 \(A\subseteq B\cup C\) 矛盾。故此类 \(x\) 不存在，\\
+即 \(A\cap(B^{c}\cap C^{c})=\varnothing\)。\\
+
+综上，命题成立。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 7.20]
+\end{problem}
+
+\begin{proof}
+先证两个引理。
+
+\textbf{引理1：}
+\[
+A\cap(B\cup C) = (A\cap B)\cup(A\cap C)
+\]
+
+证明：  
+假设 \(x\in A\cap(B\cup C)\)，则 \(x\in A\) 且 \(x\in (B\cup C)\)。  \\
+若 \(x\in B\)，则 \(x\in (A\cap B)\)；  \\
+若 \(x\in C\)，则 \(x\in (A\cap C)\)。  \\
+所以 \(x\in (A\cap B)\cup(A\cap C)\)， \\ 
+即 \(A\cap(B\cup C)\subseteq (A\cap B)\cup(A\cap C)\)。\\
+
+反之，假设 \(x\in (A\cap B)\cup(A\cap C)\)。  \\
+若 \(x\in (A\cap B)\)，则 \(x\in A\)，且 \(x\in B\)，  \\
+因此 \(x\in (B\cup C)\)，从而 \(x\in A\cap(B\cup C)\)。  \\
+若 \(x\in (A\cap C)\)，则 \(x\in A\)，且 \(x\in C\)，  \\
+同样 \(x\in (B\cup C)\)，即 \(x\in A\cap(B\cup C)\)。  \\
+综上，
+\[
+A\cap(B\cup C) = (A\cap B)\cup(A\cap C)
+\]
+
+\textbf{引理2：}
+\[
+A\setminus B = A\cap B^{c}
+\]
+因为对任意 \(x\in A\setminus B\)，  \\
+有 \(x\in A\) 且 \(x\notin B\)，即 \(x\in A\cap B^{c}\)。  \\
+反之，若 \(x\in A\cap B^{c}\)，则 \(x\in A\) 且 \(x\notin B\)，  \\
+因此 \(x\in A\setminus B\)。  \\
+所以\\
+\[
+A\setminus B = A\cap B^{c}
+\]
+
+\textbf{证明：}
+\[
+(A\cup B)\setminus(C\cup D) = (A\setminus(C\cup D)) \cup (B\setminus(C\cup D))
+\]
+
+证明如下：  
+\[
+(A\cup B)\setminus E = (A\setminus E)\cup(B\setminus E)，\quad (令\ E=C\cup D)
+\]
+根据引理2，有  
+\[
+A\setminus E = A\cap E^{c},\quad B\setminus E = B\cap E^{c}
+\]
+代入得：
+\[
+(A\cup B)\setminus E = (A\cap E^{c}) \cup (B\cap E^{c})
+\]
+由引理1可得结论。证毕。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 8.1 (a, b)]
+\end{problem}
+
+\begin{solution}
+\textbf{解答：}
+
+(a) 对于并集部分：\\
+
+- 因为 \( A_1 = [0,1] \)，并且 \( A_n = [0,1/n] \subseteq [0,1] \)，\\
+  故\\
+  \[
+  \bigcup_{n=1}^{\infty} A_n = [0,1]。
+  \]
+
+- 对于 \( B_n = [0,1/n) \)，由于 \( B_1 = [0,1) \)，其余 \(B_n\) 都包含于其中，\\
+  故\\
+  \[
+  \bigcup_{n=1}^{\infty} B_n = [0,1)。
+  \]
+
+- 对于 \( C_n = (0,1/n) \)，当 \(n=1\) 时 \(C_1=(0,1)\)，\\
+  因此\\
+  \[
+  \bigcup_{n=1}^{\infty} C_n = (0,1)。
+  \]
+
+(b) 对于交集部分：\\
+
+- 对于 \(A_n=[0,1/n]\)，当 \(n\to\infty\) 时，\(1/n \to 0\)，\\
+  所以所有 \(A_n\) 的公共部分仅包含 \(0\)，\\
+  \[
+  \bigcap_{n=1}^{\infty} A_n = \{0\}。
+  \]
+
+- 对于 \(B_n=[0,1/n)\)，任意 \(x>0\) 时，总存在足够大的 \(n\)，\\
+  使得 \(x\ge 1/n\)，从而 \(x\notin B_n\)，因此仅 \(x=0\) 属于所有集合，\\
+  \[
+  \bigcap_{n=1}^{\infty} B_n = \{0\}。
+  \]
+
+- 对于 \(C_n=(0,1/n)\)，因为 \(0\notin C_n\)，且任意 \(x>0\) 时，\\
+  也存在足够大的 \(n\) 使 \(x\ge 1/n\)，\\
+  故交集为空集：\\
+  \[
+  \bigcap_{n=1}^{\infty} C_n = \varnothing。
+  \]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 8.14]
+\end{problem}
+
+\begin{solution}
+猜测 \( A = \mathbb{Z} \)。
+
+\textbf{证明}  
+设 
+\[
+M = \bigcap_{n \in \mathbb{Z}^{+}} \mathbb{R} \setminus \{-n, -n+1, \ldots, n-1, n\},
+\]
+欲证 \(A = \mathbb{Z}\)，只需证 \(\mathbb{Z} = \mathbb{R} \setminus M\)，  
+即证 \(M = \mathbb{R} \setminus \mathbb{Z}\)。
+
+先证 \(M \subseteq \mathbb{R} \setminus \mathbb{Z}\)。 \
+对任意 \(x \in M\)，和任意 \(i \in \mathbb{Z}^{+}\)，\\
+记 \(Z_i = \{-i, -i+1, \ldots, i-1, i\}\)，都有 \(x \in \mathbb{R} \setminus Z_i\)。  \\
+ 假设\(x \in \mathbb{Z}\)，则存在一个 \(i\) 使得 \(x \in Z_i\)，
+\\
+则 \(x \notin \mathbb{R} \setminus Z_i\)，矛盾。  
+所以 \(x \in \mathbb{R} \setminus \mathbb{Z}\)。  
+所以 \(M \subseteq \mathbb{R} \setminus \mathbb{Z}\)。
+
+再证 \(\mathbb{R} \setminus \mathbb{Z} \subseteq M\)。  \\
+对任意 \(x \in \mathbb{R} \setminus \mathbb{Z}\)。  \\
+此时，对任意 \(i \in \mathbb{Z}^{+}\)，
+由于 \(x \notin Z_i\)，则 \(x \in \mathbb{R} \setminus Z_i\)，\\
+所以 \(x \in M\)。  \\
+由此得 \(\mathbb{R} \setminus \mathbb{Z} \subseteq M\)。\\
+
+综上所述，
+\[
+M = \mathbb{R} \setminus \mathbb{Z}.
+\]
+于是
+\[
+A = \mathbb{R} \setminus M = \mathbb{Z}.
+\]
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 8.15]
+\end{problem}
+
+\begin{solution}
+因为偶整数都是有理数，故猜测
+\[
+A = \{2n \mid n \in \mathbb{Z}\}。
+\]
+
+\textbf{证明：}
+
+1. 若 \(x \in A\)，则 \(x \in \mathbb{Q}\)，且 \(x \notin \bigcap_{n \in \mathbb{Z}} (\mathbb{R} \setminus \{2n\})\)。  \\
+   即存在某个 \(n \in \mathbb{Z}\) 使得 \(x \notin \mathbb{R} \setminus \{2n\}\)，  
+   从而 \(x = 2n\)。\\
+   所以 \(x\) 是偶整数。\\
+
+2. 若 \(x = 2n\)，其中 \(n \in \mathbb{Z}\)，则 \(x \in \mathbb{Q}\)，  
+   且 \(x \notin \mathbb{R} \setminus \{2n\}\)\\  
+   从而 \(x \in A\)。
+
+综上所述，\(A = \{2n \mid n \in \mathbb{Z}\}\)。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 9.8]
+\end{problem}
+
+\begin{proof}
+
+
+（\(\Rightarrow\)）设 \(A \subseteq B\)。任取 \(S \in \mathcal{P}(A)\)，则 \(S \subseteq A\)。
+由 \(A \subseteq B\) 得 \(S \subseteq B\)，于是 \(S \in \mathcal{P}(B)\)。
+因此 \(\mathcal{P}(A) \subseteq \mathcal{P}(B)\)。
+
+（\(\Leftarrow\)）设 \(\mathcal{P}(A) \subseteq \mathcal{P}(B)\)。任取 \(x \in A\)，则单元素集 \(\{x\} \subseteq A\)，
+从而 \(\{x\} \in \mathcal{P}(A)\)。由 \(\mathcal{P}(A) \subseteq \mathcal{P}(B)\) 知 \(\{x\} \in \mathcal{P}(B)\)，
+故 \(\{x\} \subseteq B\)，即 \(x \in B\)。于是 \(A \subseteq B\)。
+
+综上，\(A \subseteq B \iff \mathcal{P}(A) \subseteq \mathcal{P}(B)\)。
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 9.9]
+\end{problem}
+
+\begin{proof}
+任取集合 \(X\in \bigcup_{\alpha\in I}\mathcal{P}(A_\alpha)\)。则存在某个 \(\beta\in I\)，使得
+\(X\in \mathcal{P}(A_\beta)\)，即 \(X\subseteq A_\beta\)。
+又因为 \(A_\beta\subseteq \bigcup_{\alpha\in I}A_\alpha\)，于是
+\(X\subseteq \bigcup_{\alpha\in I}A_\alpha\)，
+从而 \(X\in \mathcal{P}\!\left(\bigcup_{\alpha\in I}A_\alpha\right)\)。
+故
+\[
+\bigcup_{\alpha\in I}\mathcal{P}(A_\alpha)\ \subseteq\ \mathcal{P}\!\left(\,\bigcup_{\alpha\in I}A_\alpha\,\right).
+\]
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 9.10]
+\end{problem}
+
+\begin{proof}
+\emph{（\(\subseteq\)）} \\
+假设 \(X\in \mathcal{P}\!\left(\bigcap_{\alpha\in I} A_\alpha\right)\)\\
+则 \(X\subseteq \bigcap_{\alpha\in I} A_\alpha\)。
+于是对任意 \(\alpha\in I\) 都有 \(X\subseteq A_\alpha\)，
+从而 \(X\in \mathcal{P}(A_\alpha)\)。
+这对所有 \(\alpha\) 都成立，所以
+\(X\in \bigcap_{\alpha\in I}\mathcal{P}(A_\alpha)\)。
+故
+\[
+\mathcal{P}\!\left(\bigcap_{\alpha\in I} A_\alpha\right)
+\subseteq \bigcap_{\alpha\in I}\mathcal{P}(A_\alpha).
+\]
+
+\emph{（\(\supseteq\)）} \\
+假设 \(X\in \bigcap_{\alpha\in I}\mathcal{P}(A_\alpha)\)\\
+则对任意 \(\alpha\in I\)，有 \(X\in \mathcal{P}(A_\alpha)\)，即 \(X\subseteq A_\alpha\)。
+因此 \(X\subseteq \bigcap_{\alpha\in I} A_\alpha\)，
+从而 \(X\in \mathcal{P}\!\left(\bigcap_{\alpha\in I} A_\alpha\right)\)。
+故
+\[
+\bigcap_{\alpha\in I}\mathcal{P}(A_\alpha)
+\subseteq \mathcal{P}\!\left(\bigcap_{\alpha\in I} A_\alpha\right).
+\]
+
+综上两式，得到
+\[
+\mathcal{P}\!\left(\bigcap_{\alpha\in I} A_\alpha\right)
+= \bigcap_{\alpha\in I}\mathcal{P}(A_\alpha).
+\]
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[改编自 UD Problem 9.19]
+  请证明: 
+  \[
+    A \times (B \setminus C) = (A \times B) \setminus (A \times C)
+  \]
+\end{problem}
+
+\begin{proof}
+\emph{（\(\subseteq\)）}  \\
+设 \((x,y)\in A\times(B\setminus C)\)，\\
+则 \(x\in A\) 且 \(y\in B\setminus C\)，\\
+即 \(y\in B\) 且 \(y\notin C\)。\\
+因此 \((x,y)\in A\times B\) 且 \((x,y)\notin A\times C\)，\\
+从而 \((x,y)\in (A\times B)\setminus(A\times C)\)。  \\
+故\\
+\[
+A\times(B\setminus C) \subseteq (A\times B)\setminus(A\times C)。
+\]
+
+\emph{（\(\supseteq\)）}  \\
+设 \((x,y)\in (A\times B)\setminus(A\times C)\)，\\
+则 \((x,y)\in A\times B\) 且 \((x,y)\notin A\times C\)。\\
+前者给出 \(x\in A\)、\(y\in B\)；\\
+后者说明不是同时有 \(x\in A\)、\(y\in C\)。\\
+因为 \(x\in A\)，只能是 \(y\notin C\)。\\
+于是 \(y\in B\setminus C\)，且 \(x\in A\)，\\
+从而 \((x,y)\in A\times(B\setminus C)\)。  \\
+因此\\
+\[
+(A\times B)\setminus(A\times C) \subseteq A\times(B\setminus C)。
+\]
+
+综上，两式相等：\\
+\[
+A\times(B\setminus C) = (A\times B)\setminus(A\times C)。
+\]
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[UD Problem 9.23]
+\end{problem}
+
+\begin{solution}
+
+(a)  
+由定义可知\\
+\[
+(a,b) = \{\{a\}, \{a,b\}\}, \quad (x,y) = \{\{x\}, \{x,y\}\}.
+\]
+若 \((a,b) = (x,y)\)，则这两个集合相等。于是 \(\{a\}\) 必为其中一个元素。\\
+因此 \(\{a\} = \{x\}\) 或 \(\{a\} = \{x,y\}\)。\\
+
+- 若 \(\{a\} = \{x\}\)，则 \(a = x\)。由于 \(\{a,b\} = \{x,y\}\)，故得 \(b = y\)。  \\
+- 若 \(\{a\} = \{x,y\}\)，则集合 \(\{x,y\}\) 含两个元素，而 \(\{a\}\) 仅含一个\\
+  故只有当 \(x = y = a\) 时才成立，此时同样有 \(a = x\) 且 \(b = y\)。\\
+
+综上，在所有情形下，结论 \(a = x\)、\(b = y\) 均成立。\\
+
+(b)  
+由 \(a \in A\)、\(b \in B\)，可知\\
+\[
+a,b \in A \cup B。
+\]
+于是 \(\{a\} \subseteq A \cup B\) 且 \(\{a,b\} \subseteq A \cup B\)\\
+所以 \(\{a\}, \{a,b\} \in \mathcal{P}(A \cup B)\)\\
+
+又因为\\
+\[
+(a,b) = \{\{a\}, \{a,b\}\},
+\]
+所以 \((a,b)\) 是 \(\mathcal{P}(A \cup B)\) 的子集\\
+即\\
+\[
+(a,b) \in \mathcal{P}(\mathcal{P}(A \cup B))。
+\]
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%
+\begin{ot}[自然数]
+  介绍如何使用集合定义 (不限于):
+  \begin{itemize}
+    \item 自然数
+   \item 自然数上的大小关系
+    \item 自然数上的运算
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Natural\_number}{Natural number @ wiki}
+  \end{itemize}
+\end{ot}
+
+ \begin{solution}
+ \end{solution}
+%%%%%%%%%%%%%%%%
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%%
+\begin{ot}[选择公理]
+  介绍选择公理 (Axiom of Choice), 如 (不限于):
+  \begin{itemize}
+    \item 不同定义形式
+    \item 怎么理解 (怎么也不理解)
+    \item 有什么用
+  \end{itemize}
+ \noindent 参考资料:
+ \begin{itemize}
+   \item \href{https://en.wikipedia.org/wiki/Axiom\_of\_choice}{Axiom of choice @ wiki}
+    \item \href{https://plato.stanford.edu/entries/axiom-choice/}{The Axiom of Choice @ Stanford Encyclopedia of Philosophy}
+  \end{itemize}
+\end{ot}
+
+ \begin{solution}
+ \end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+
+\begincorrection
+\begin{problem}[UD Problem 9.23]
+\end{problem}
+
+\begin{solution}
+
+\textbf{(a)}\ 
+由定义可知
+\[
+(a,b)=\{\{a\},\{a,b\}\},\qquad (x,y)=\{\{x\},\{x,y\}\}.
+\]
+设
+\[
+(a,b)=(x,y),
+\]
+即
+\begin{equation}
+\label{eq:pair-eq}
+\{\{a\},\{a,b\}\}=\{\{x\},\{x,y\}\}.
+\end{equation}
+因为集合相等当且仅当元素完全相同，左边元素 $\{a\}$ 必为右边的元素，
+故有两种可能：
+\[
+\{a\}=\{x\}\quad\text{或}\quad \{a\}=\{x,y\}.
+\]
+
+\emph{情形 1：$\{a\}=\{x\}$.}\ 
+由单元素集合相等得
+\[
+a=x.
+\]
+将 $a=x$ 代入式 \eqref{eq:pair-eq}，左边另一元素必须等于右边另一元素，
+从而
+\[
+\{a,b\}=\{x,y\}.
+\]
+结合 $a=x$ 得
+\[
+\{x,b\}=\{x,y\},
+\]
+由集合相等推出元素相同，故 $b=y$。
+因此该情形下 $a=x,\ b=y$。
+
+\emph{情形 2：$\{a\}=\{x,y\}$.}\ 
+由于 $\{a\}$ 是单元素集合，$\{x,y\}$ 也必须是单元素集合，
+因此
+\[
+x=y.
+\]
+于是 $\{x,y\}=\{x\}$，再由 $\{a\}=\{x,y\}$ 得
+\[
+\{a\}=\{x\}\quad\Rightarrow\quad a=x.
+\]
+此时右边集合为
+\[
+\{\{x\},\{x,y\}\}=\{\{x\}\}.
+\]
+由 \eqref{eq:pair-eq} 可知左边也只能含一个元素，
+因此
+\[
+\{a,b\}=\{a\}.
+\]
+代入 $a=x$ 得
+\[
+\{x,b\}=\{x\},
+\]
+从而 $b=x$。又因 $x=y$，故 $b=y$。
+因此该情形下同样有 $a=x,\ b=y$。
+
+综上，两种情形皆推出 $a=x$ 且 $b=y$，即
+\[
+(a,b)=(x,y)\ \Rightarrow\ a=x,\ b=y.
+\]
+
+\medskip
+\textbf{(b)}\ 
+由 $a\in A$、$b\in B$ 得
+\[
+a,b\in A\cup B.
+\]
+因此
+\[
+\{a\}\subseteq A\cup B,\qquad \{a,b\}\subseteq A\cup B,
+\]
+从而
+\[
+\{a\},\{a,b\}\in \mathcal P(A\cup B).
+\]
+再由
+\[
+(a,b)=\{\{a\},\{a,b\}\},
+\]
+可知 $(a,b)$ 的每个元素都属于 $\mathcal P(A\cup B)$，
+即
+\[
+(a,b)\subseteq \mathcal P(A\cup B).
+\]
+根据幂集定义，遂有
+\[
+(a,b)\in \mathcal P(\mathcal P(A\cup B)).
+\]
+
+\end{solution}
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}

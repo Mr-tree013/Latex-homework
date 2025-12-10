@@ -1,0 +1,450 @@
+% 1-12-partial-lattice.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第11讲: 偏序关系与格}
+\me{黄秦思楚}{251880385}{}{}
+\date{\zhtoday} % or like 2019年9月13日
+%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+\maketitle
+%%%%%%%%%%%%%%%%%%%%
+\noplagiarism % always keep this line
+%%%%%%%%%%%%%%%%%%%%
+\begin{abstract}
+  \mfig{width = 1.00\textwidth}{figs/creativity-angles}
+  \begin{center}{\fcolorbox{blue}{yellow!60}{\parbox{0.65\textwidth}{\large 
+    \begin{itemize}
+      \item Lattice theory draws on both order theory and universal algebra.
+    \end{itemize}}}}
+  \end{center}
+\end{abstract}
+%%%%%%%%%%%%%%%%%%%%
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.44]
+\end{problem}
+
+\begin{solution}
+\begin{tikzpicture}[scale=1.2]
+  \node (a) at (0,0)   {$a$};
+  \node (b) at (-1,1.5) {$b$};
+  \node (c) at (1,1.5) {$c$};
+  \node (d) at (1,3)   {$d$};
+
+  \draw (a) -- (b);
+  \draw (a) -- (c);
+  \draw (c) -- (d);
+\end{tikzpicture}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.58]
+\end{problem}
+
+\begin{proof}
+设有序集之间的同构关系记为 $A \cong B$，即存在双射
+$f:A\to B$，满足对任意 $x,y\in A$，
+\[
+x\le_A y \iff f(x)\le_B f(y).
+\]
+证明该关系是等价关系。
+
+(a) 自反性：对任意有序集 $A$，取恒等映射
+\[
+\operatorname{f}_A:A\to A,\quad \operatorname{f}_A(x)=x.
+\]
+显然 $\operatorname{id}_A$ 是双射，且
+\[
+x\le_A y \iff x\le_A y \iff \operatorname{id}_A(x)\le_A \operatorname{id}_A(y),
+\]
+故 $A\cong A$。
+
+(b) 对称性：若 $A\cong B$，则存在同构 $f:A\to B$。
+因为 $f$ 是双射，所以存在逆映射 $f^{-1}:B\to A$。
+对任意 $b_1,b_2\in B$，令 $a_i=f^{-1}(b_i)$，则
+\[
+b_1\le_B b_2
+\iff f(a_1)\le_B f(a_2)
+\iff a_1\le_A a_2
+\iff f^{-1}(b_1)\le_A f^{-1}(b_2).
+\]
+故 $f^{-1}$ 也是同构，得到 $B\cong A$。
+
+(c) 传递性：若 $A\cong B$ 且 $B\cong C$，则存在同构
+$f:A\to B$ 与 $g:B\to C$。组合映射
+\[
+h = g\circ f : A\to C
+\]
+是双射（双射的复合仍为双射）。
+对任意 $x,y\in A$，有
+\[
+x\le_A y
+\iff f(x)\le_B f(y)
+\iff g(f(x))\le_C g(f(y))
+\iff h(x)\le_C h(y).
+\]
+因此 $h$ 是同构，故 $A\cong C$。
+
+综上，关系 “$\cong$” 具有自反性、对称性和传递性，是有序集上的等价关系。
+
+\end{proof}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.62]
+  Suppose $A$ and $B$ are well-ordered isomorphic sets. 
+  Show that there is only one {\it isomorphic} mapping
+  $f: A \to B$.
+\end{problem}
+
+\begin{solution}
+设 $A,B$ 是良序集且同构。证明从 $A$ 到 $B$ 的同构映射只有一个。
+
+假设存在两个同构映射
+\[
+f:A\to B,\qquad g:A\to B.
+\]
+下证对任意 $a\in A$，都有 $f(a)=g(a)$。
+
+令
+\[
+C=\{a\in A:\ f(a)=g(a)\}.
+\]
+注意到：若 $x\in A$ 满足
+\[
+\forall y<x,\ y\in C,
+\]
+则 $x\in C$。理由如下：
+
+取这样的 $x$。由于 $A,B$ 良序且 $f,g$ 都是同构，它们保持并反映顺序。
+考虑 $f(x)$ 与 $g(x)$ 在 $B$ 中的大小关系。若 $f(x)\ne g(x)$，不妨设
+\[
+f(x)<_B g(x).
+\]
+因为 $g$ 是同构，$g[A]$ 在 $B$ 中也是良序，且 $g$ 保序。于是存在 $x'\in A$ 使得
+\[
+g(x')=f(x).
+\]
+又由于 $g$ 保序，$g(x')=f(x)<_B g(x)$，从而 $x'<_A x$。
+
+对所有 $y<x$，我们已经假设 $y\in C$，于是 $f(y)=g(y)$。特别对 $x'$ 有
+\[
+f(x')=g(x')=f(x).
+\]
+但 $f$ 为同构，是单射，所以由 $f(x')=f(x)$ 得 $x'=x$，这与 $x'<x$ 矛盾。
+
+因此假设 $f(x)\ne g(x)$ 不可能成立，只能有 $f(x)=g(x)$，故 $x\in C$。
+
+接下来利用良序性：若 $C\ne A$，则 $A\setminus C$ 非空，按良序性在其中存在最小元 $a_0$。
+对所有 $y<a_0$，必有 $y\in C$（否则会得到更小的不在 $C$ 中的元素）。
+由上面证明的封闭性可知 $a_0\in C$，这与 $a_0\in A\setminus C$ 矛盾。
+
+故只能有 $C=A$，即对每个 $a\in A$，都满足 $f(a)=g(a)$。因此
+\[
+f=g,
+\]
+从而从 $A$ 到 $B$ 的同构映射是唯一的。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.71]
+\end{problem}
+
+\begin{solution}
+在偏序集 $(\mathbb{N},\mid)$ 中，序是按整除关系给出的，因而
+\[
+x\vee y=\operatorname{sup}(x,y),\qquad x\wedge y=\inf(x,y),
+\]
+最小元为 $1$。
+
+(a) 设 $n>1$。元素 $n$ 是并不可约（join-irreducible），
+当且仅当对任意 $a,b<n$ 且 $a\mid n,b\mid n$，若
+\[
+n=a\vee b=\operatorname{sup}(a,b),
+\]
+则必有 $a=n$ 或 $b=n$（即不能由两个真下界的并得到）。
+
+若 $n$ 含有至少两个不同素因子，例如
+\[
+n=p_1^{\alpha_1}p_2^{\alpha_2}\cdots p_k^{\alpha_k},\quad k\ge2,
+\]
+取
+\[
+a=\frac{n}{p_1},\quad b=\frac{n}{p_2},
+\]
+则 $a,b\mid n$ 且 $a<n,b<n$，但
+\[
+\operatorname{sup}(a,b)=n,
+\]
+从而 $n$ 不是并不可约。
+
+若 $n=p^m$ 为单一素数的幂。设 $n=\operatorname{sup}(a,b)$，
+其中 $a,b\mid n$ 且 $a,b<n$。则 $a=p^i,b=p^j$，$0\le i,j\le m$，
+而
+\[
+\operatorname{sup}(a,b)=p^{\max\{i,j\}}=p^m.
+\]
+于是 $\max\{i,j\}=m$，这意味着 $a=n$ 或 $b=n$，与 $a,b<n$ 矛盾。
+因此不存在这样的 $a,b$，故 $p^m$ 为并不可约。
+
+综上，在此格中所有并不可约元（通常排除最小元 $1$）恰为所有的素数幂：
+\[
+\{\,p^k : p\ \text{为素数},\ k\ge1\,\}.
+\]
+
+(b) 原子是所有最小元 $1$ 的后继元素，即 $a$ 满足
+\[
+1<a,\quad\text{且若 }1\mid x\mid a,\ \text{则 }x=1\ \text{或}\ x=a.
+\]
+在整除格中，$a$ 的所有因子正是它的正除数。只有当 $a$ 是素数 $p$ 时，
+其正因子只有 $1$ 和 $p$，因此素数恰好覆盖 $1$，是原子。
+
+若 $a=p^k$ 且 $k\ge2$，则 $1<p<p^k$，有中间元素 $p$，所以不是原子。
+
+因此，此格中的所有原子正是全部素数：
+\[
+\{\,p : p\ \text{为素数}\,\}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.72]
+\end{problem}
+
+\begin{solution}
+设 $L$ 为任意格，$\vee,\wedge$ 分别为并与交，偏序用 $\le$ 表示。
+
+(a)\quad 证明
+\[
+a\vee(b\wedge c)\le (a\vee b)\wedge(a\vee c).
+\]
+
+先证明 $a\vee(b\wedge c)\le a\vee b$。  
+因为 $b\wedge c\le b$，而 $\vee$ 关于每个自变量都是单调的，
+所以
+\[
+a\vee(b\wedge c)\le a\vee b.
+\]
+同理，由 $b\wedge c\le c$ 得
+\[
+a\vee(b\wedge c)\le a\vee c.
+\]
+于是 $a\vee(b\wedge c)$ 同时是 $(a\vee b)$ 与 $(a\vee c)$ 的下界，
+故
+\[
+a\vee(b\wedge c)\le (a\vee b)\wedge(a\vee c),
+\]
+命题 (a) 得证。
+
+(b)\quad 证明
+\[
+a\wedge(b\vee c)\ge (a\wedge b)\vee(a\wedge c).
+\]
+
+方法完全对偶。  
+先由 $b\le b\vee c$ 得
+\[
+a\wedge b\le a\wedge(b\vee c),
+\]
+因为 $\wedge$ 关于每个自变量都是单调的。
+同理，由 $c\le b\vee c$ 得
+\[
+a\wedge c\le a\wedge(b\vee c).
+\]
+于是 $a\wedge(b\vee c)$ 是 $(a\wedge b)$ 与 $(a\wedge c)$ 的上界，
+故
+\[
+(a\wedge b)\vee(a\wedge c)\le a\wedge(b\vee c),
+\]
+即
+\[
+a\wedge(b\vee c)\ge (a\wedge b)\vee(a\wedge c).
+\]
+
+因此上述两个“弱分配律”对任意格 $L$ 都成立。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[SM Problem 14.75]
+\end{problem}
+
+\begin{solution}
+14.75  设格 $M$ 称为模格（modular），若对任意 $a\le c$ 都有
+\[
+a\vee(b\wedge c)=(a\vee b)\wedge c.
+\]
+
+(a)\quad 证明：每个分配格都是模格。
+
+在分配格中，对任意 $a,b,c$ 都有分配律
+\[
+a\vee(b\wedge c)=(a\vee b)\wedge(a\vee c).
+\]
+由题可知 $a\le c$，则 $a\vee c=c$，于是
+\[
+a\vee(b\wedge c)
+=(a\vee b)\wedge(a\vee c)
+=(a\vee b)\wedge c.
+\]
+这正是模律，因此每个分配格都是模格。
+
+(b)\quad 验证图 14-7(b) 所示的非分配格是模格。
+
+记该格为 $L$，其元素为 $0,I,a,b,c$，其中 $a,b,c$ 为三条从 $0$ 到 $I$ 的“中间元”，两两不可比。
+在该格中，满足 $a\le c$ 的成对元素只有以下三类：
+
+1. $a=c$（任意元素）；
+2. $a=0$，$c$ 任意；
+3. $c=I$，$a$ 任意。
+
+因为 $a,b,c$ 互不可比，除了以上情形外，不再有其他 $a<c$。
+
+对这三类分别检查模律：
+
+1. 若 $a=c$，则
+   \[
+   a\vee(b\wedge a)=(a\vee b)\wedge a.
+   \]
+   两边都是吸收律的形式，值都为 $a$，故恒成立（这一恒等式在任何格中都真）。
+
+2. 若 $a=0$，则
+   \[
+   0\vee(b\wedge c)=(0\vee b)\wedge c.
+   \]
+   因为 $0$ 为最小元，$0\vee x=x$，所以左边为 $b\wedge c$，右边也为 $b\wedge c$，恒成立。
+
+3. 若 $c=1$，则
+   \[
+   a\vee(b\wedge I)=(a\vee b)\wedge I.
+   \]
+   因为 $I$ 为最大元，$b\wedge I=b$，$(a\vee b)\wedge I=a\ve$，于是两边都等于 $a\vee b$，恒成立。
+
+因此，对 $L$ 中每一组满足 $a\le c$ 的三元组 $(a,b,c)$，模律都成立，故图 14-7(b) 所示格是模格。
+这表明“分配格 $\Rightarrow$ 模格”的逆命题不成立。
+
+(c)\quad 证明图 14-7(a) 所示的非分配格是非模格。
+
+记该格为 $N$，其元素为 $0,I,a,b,c$，其中
+\[
+0<a<c<I
+\]
+构成一条链，而 $b$ 是介于 $0$ 与 $I$ 之间、但与 $a,c$ 不可比的元素（五边形格 $N_5$）。
+
+取
+\[
+a=a,\quad c=c,\quad b=b.
+\]
+显然 $a\le c$。计算模律两边：
+
+\[
+b\wedge c = 0,
+\]
+因为 $b$ 与 $c$ 唯一共同下界是 $0$，故
+\[
+a\vee(b\wedge c)=a\vee 0=a.
+\]
+
+另一方面，
+\[
+a\vee b = 1,
+\]
+因为 $a,b$ 唯一共同上界是 $I$，于是
+\[
+(a\vee b)\wedge c = I\wedge c = c.
+\]
+
+由于在链 $0<a<c<I$ 中有 $a<c$，所以
+\[
+a\vee(b\wedge c)=a\neq c=(a\vee b)\wedge c,
+\]
+模律在这组三元 $(a,b,c)$ 上失败，因此图 14-7(a) 所示格不是模格。
+
+综上：分配格必为模格；图 14-7(b) 是非分配但模的格；图 14-7(a) 是非模格
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginot
+
+%%%%%%%%%%%%%%%
+\begin{ot}[Dilworth's Theorem]
+  介绍 Dilworth's theorem，如 (不限于):
+  \begin{itemize}
+    \item 定理
+    \item 证明
+    \item 应用 
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Dilworth\%27s\_theorem}{Dilworth's theorem @ wiki}
+    \item Chapter 6 of Book ``A Course in Combinatorics'' (2nd Edition) by J.H. van Lint and R.M. Wilson
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+\vspace{0.50cm}
+%%%%%%%%%%%%%%%
+\begin{ot}[Lattice of Stable Matchings]
+  请从 Distributive Lattice 的角度介绍 Stable Matching 问题, 如 (不限于):
+  \begin{itemize}
+    \item Stable Matching 问题 
+    \item Stable Matching 算法 
+    \item 与 Distributive Lattice 的关系
+  \end{itemize}
+
+  \noindent 参考资料:
+  \begin{itemize}
+    \item \href{https://en.wikipedia.org/wiki/Lattice\_of\_stable\_matchings}{Lattice of stable matchings @ wiki}
+    \item \href{https://www.youtube.com/watch?v=Qcv1IqHWAzg}{Stable Marriage Problem @ Numberphile}
+  \end{itemize}
+\end{ot}
+
+% \begin{solution}
+% \end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有需要订正的题目，可以把这部分删掉
+
+\begincorrection
+
+%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+% 如果没有反馈，可以把这部分删掉
+\beginfb
+
+% 你可以写
+% ~\footnote{优先推荐 \href{problemoverflow.top}{ProblemOverflow}}：
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+%%%%%%%%%%%%%%%%%%%%
+\end{document}
