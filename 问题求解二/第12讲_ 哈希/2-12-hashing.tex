@@ -1,0 +1,584 @@
+% 2-12-hashing.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第12讲: 哈希}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年5月7日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 5.5-8 ($a, b, c$)]
+\end{problem}
+
+\begin{solution}
+假设每个 item 都独立且等概率地 hash 到 $k$ 个位置中的一个。
+
+(a) 若 $n \le k$，则所有 $n$ 个 item 都 hash 到不同位置的概率为
+\[
+P=\frac{k!}{(k-n)!k^n}.
+\]
+若 $n>k$，则根据抽屉原理，至少有两个 item 会 hash 到同一位置，所以
+\[
+P=0.
+\]
+
+(b) 设 $T$ 表示第一次 collision 发生时已经 hash 的 item 数。
+
+第 $i$ 个 item 是第一次 collision，等价于前 $i-1$ 个 item 没有 collision，
+并且第 $i$ 个 item 与前面某个 item hash 到同一位置。
+
+前 $i-1$ 个 item 没有 collision 的概率为
+\[
+\frac{k!}{(k-i+1)!k^{i-1}}.
+\]
+
+在前 $i-1$ 个 item 都不同的条件下，第 $i$ 个 item 发生 collision 的概率为
+\[
+\frac{i-1}{k}.
+\]
+
+因此
+\[
+P(T=i)
+=
+\frac{k!}{(k-i+1)!k^{i-1}}
+\cdot
+\frac{i-1}{k}
+=
+\frac{(i-1)k!}{(k-i+1)!k^i}.
+\]
+
+其中
+\[
+2 \le i \le k+1.
+\]
+
+(c) 因为 $P(T=i)$ 表示第一次 collision 发生时一共 hash 了 $i$ 个 item 的概率，
+所以期望值为
+\[
+E[T]
+=
+\sum_{i=2}^{k+1} iP(T=i).
+\]
+
+代入上一问的结果，得到
+\[
+E[T]
+=
+\sum_{i=2}^{k+1}
+i \cdot
+\frac{(i-1)k!}{(k-i+1)!k^i}.
+\]
+
+因此
+\[
+E[T]
+=
+\sum_{i=2}^{k+1}
+\frac{i(i-1)k!}{(k-i+1)!k^i}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 11.2-3]
+\end{problem}
+
+\begin{solution}
+设装载因子为
+\[
+\alpha=\frac{n}{m}.
+\]
+
+如果每个槽中的链表都保持有序，则：
+
+成功查找时，仍然要在对应链表中找到目标元素，不改变遍历链表的方式。
+平均情况下需要检查与链表长度同阶的元素，所以期望运行时间仍为
+\[
+\Theta(1+\alpha).
+\]
+
+不成功查找时，由于链表有序，可以在遇到大于目标关键字的元素时停止。
+因此常数因子可能变小，但渐近运行时间仍为
+\[
+\Theta(1+\alpha).
+\]
+
+插入操作会变慢。原来可以直接插入到链表表头，时间为
+\[
+O(1).
+\]
+现在为了保持链表有序，需要先找到合适的插入位置，所以期望运行时间变为
+\[
+\Theta(1+\alpha).
+\]
+
+删除操作不受影响。若给定的是指向元素 $x$ 的指针，并且链表是双向链表，
+则只需要修改相邻指针，时间仍为
+\[
+O(1).
+\]
+
+因此，保持链表有序不能改善成功查找的渐近时间，
+只可能改善不成功查找的常数因子，但会使插入操作变慢。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 11.4-3]
+\end{problem}
+
+\begin{solution}
+设装载因子为
+\[
+\alpha=\frac{n}{m}.
+\]
+
+在均匀散列假设下，一次不成功查找的期望探查次数至多为
+\[
+\frac{1}{1-\alpha}.
+\]
+
+一次成功查找的期望探查次数至多为
+\[
+\frac{1}{\alpha}\ln \frac{1}{1-\alpha}.
+\]
+
+当\(\alpha=\frac{3}{4}\)
+时，不成功查找的期望探查次数至多为
+\[
+\frac{1}{1-\frac{3}{4}}=4.
+\]
+成功查找的期望探查次数至多为
+\[
+\frac{1}{\frac{3}{4}}\ln \frac{1}{1-\frac{3}{4}}
+=
+\frac{4}{3}\ln 4
+\approx 1.85.
+\]
+
+当\(\alpha=\frac{7}{8}\)
+时，不成功查找的期望探查次数至多为
+\[
+\frac{1}{1-\frac{7}{8}}=8.
+\]
+成功查找的期望探查次数至多为
+\[
+\frac{1}{\frac{7}{8}}\ln \frac{1}{1-\frac{7}{8}}
+=
+\frac{8}{7}\ln 8
+\approx 2.38.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 11-1]
+\end{problem}
+
+\begin{solution}
+设第 $i$ 次插入所需的探查次数为 $X_i$，并令
+\[
+X=\max_{1\le i\le n}X_i.
+\]
+因为 $n\le m/2$，所以在任意一次插入前，表中已占用的槽位数都小于等于 $m/2$。
+
+(a) 第 $i$ 次插入需要严格多于 $k$ 次探查，说明前 $k$ 次探查都探查到了已占用槽位。
+在均匀散列假设下，每次探查到已占用槽位的概率至多为 $1/2$，因此
+\[
+\Pr\{X_i>k\}\le \left(\frac12\right)^k=2^{-k}.
+\]
+
+(b) 令
+\[
+k=2\lg n.
+\]
+由 (a) 得
+\[
+\Pr\{X_i>2\lg n\}
+\le
+2^{-2\lg n}
+=
+\frac{1}{n^2}.
+\]
+因此
+\[
+\Pr\{X_i>2\lg n\}=O\left(\frac{1}{n^2}\right).
+\]
+
+(c) 因为
+\[
+X=\max_{1\le i\le n}X_i,
+\]
+所以
+\[
+\Pr\{X>2\lg n\}
+=
+\Pr\left\{\bigcup_{i=1}^n (X_i>2\lg n)\right\}.
+\]
+由并集界，
+\[
+\Pr\{X>2\lg n\}
+\le
+\sum_{i=1}^n \Pr\{X_i>2\lg n\}.
+\]
+由 (b) 得
+\[
+\Pr\{X>2\lg n\}
+\le
+n\cdot O\left(\frac{1}{n^2}\right)
+=
+O\left(\frac{1}{n}\right).
+\]
+
+(d) 因为 $X$ 是非负整数随机变量，
+\[
+E[X]=\sum_{k\ge 0}\Pr\{X>k\}.
+\]
+将求和分成两部分：
+\[
+E[X]
+=
+\sum_{k=0}^{2\lg n}\Pr\{X>k\}
++
+\sum_{k>2\lg n}\Pr\{X>k\}.
+\]
+
+第一部分中，每一项概率都不超过 $1$，所以
+\[
+\sum_{k=0}^{2\lg n}\Pr\{X>k\}
+\le
+2\lg n+1
+=
+O(\lg n).
+\]
+
+对第二部分，由并集界和 (a) 可得
+\[
+\Pr\{X>k\}
+\le
+\sum_{i=1}^n \Pr\{X_i>k\}
+\le
+n2^{-k}.
+\]
+因此
+\[
+\sum_{k>2\lg n}\Pr\{X>k\}
+\le
+\sum_{k>2\lg n} n2^{-k}
+=
+O\left(\frac{1}{n}\right).
+\]
+
+所以
+\[
+E[X]
+=
+O(\lg n)+O\left(\frac{1}{n}\right)
+=
+O(\lg n).
+\]
+
+因此，最长探查序列的期望长度为
+\[
+E[X]=O(\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 11-2]
+\end{problem}
+
+\begin{solution}
+设散列表有 $n$ 个槽，并插入 $n$ 个关键字。
+令 $M$ 表示所有槽中关键字数目的最大值。
+
+(a) 对某一个固定槽，正好有 $k$ 个关键字散列到该槽中的概率为
+\[
+Q_k
+=
+\binom{n}{k}
+\left(\frac1n\right)^k
+\left(1-\frac1n\right)^{n-k}.
+\]
+这是因为需要从 $n$ 个关键字中选出 $k$ 个散列到该槽，
+其余 $n-k$ 个关键字都不能散列到该槽。
+
+(b) 令 $P_k=\Pr\{M=k\}$。
+若 $M=k$，则至少存在一个槽，其中正好有 $k$ 个关键字。
+因此由并集界可得
+\[
+P_k
+\le
+nQ_k.
+\]
+
+(c) 由
+\[
+Q_k
+=
+\binom{n}{k}
+\left(\frac1n\right)^k
+\left(1-\frac1n\right)^{n-k}
+\]
+以及
+\[
+\left(1-\frac1n\right)^{n-k}\le 1
+\]
+可得
+\[
+Q_k
+\le
+\binom{n}{k}
+\left(\frac1n\right)^k.
+\]
+由 Stirling 公式可知
+\[
+k! \ge \left(\frac{k}{e}\right)^k.
+\]
+所以
+\[
+\binom{n}{k}
+\le
+\frac{n^k}{k!}
+\le
+\frac{n^k e^k}{k^k}.
+\]
+因此
+\[
+Q_k
+\le
+\frac{n^k e^k}{k^k}\cdot \frac1{n^k}
+=
+\frac{e^k}{k^k}.
+\]
+
+(d) 
+取
+\[
+k_0=\frac{5\lg n}{\lg\lg n}.
+\]
+为方便起见，先忽略取整；若需要整数，可以取
+\[
+k_0=\left\lceil \frac{5\lg n}{\lg\lg n}\right\rceil.
+\]
+
+由上一问可知
+\[
+Q_k \le \frac{e^k}{k^k}
+=
+\left(\frac{e}{k}\right)^k.
+\]
+因此
+\[
+Q_{k_0}
+\le
+\left(\frac{e}{k_0}\right)^{k_0}.
+\]
+
+令
+\[
+L=\lg n,\qquad s=\lg\lg n.
+\]
+则
+\[
+k_0=\frac{5L}{s}.
+\]
+于是
+\[
+\lg k_0
+=
+\lg\left(\frac{5L}{s}\right)
+=
+\lg 5+\lg L-\lg s
+=
+\lg 5+s-\lg s.
+\]
+
+当 \(n\) 足够大时，有 \(s=\lg\lg n\ge 8\)，从而
+\[
+\lg s\le \frac{2}{5}s.
+\]
+所以
+\[
+\lg k_0
+=
+\lg 5+s-\lg s
+\ge
+\lg 5+s-\frac{2}{5}s
+=
+\lg 5+\frac{3}{5}s.
+\]
+又因为 \(\lg 5>\lg e\)，所以
+\[
+\lg k_0
+>
+\lg e+\frac{3}{5}s.
+\]
+
+因此
+\[
+\lg Q_{k_0}
+\le
+k_0(\lg e-\lg k_0)
+<
+k_0\left(\lg e-\lg e-\frac{3}{5}s\right)
+=
+-\frac{3}{5}k_0s.
+\]
+代入
+\[
+k_0=\frac{5L}{s}
+\]
+可得
+\[
+\lg Q_{k_0}
+<
+-\frac{3}{5}\cdot \frac{5L}{s}\cdot s
+=
+-3L.
+\]
+也就是
+\[
+\lg Q_{k_0}<-3\lg n.
+\]
+所以
+\[
+Q_{k_0}<2^{-3\lg n}=\frac{1}{n^3}.
+\]
+
+所以，可以取常数c=5及以上，就足够小了
+
+由 (d) 可知，当
+\[
+k\ge k_0=\frac{c\lg n}{\lg\lg n}
+\]
+时，
+\[
+P_k<\frac1{n^2}.
+\]
+因此
+\[
+\Pr\{M>k_0\}
+=
+\sum_{k>k_0}P_k
+\le
+n\cdot \frac1{n^2}
+=
+\frac1n.
+\]
+所以
+\[
+E[M]
+\le
+\frac1n\cdot n
++
+1\cdot \frac{c\lg n}{\lg\lg n}.
+\]
+即
+\[
+E[M]
+\le
+1+\frac{c\lg n}{\lg\lg n}.
+\]
+因此
+\[
+E[M]=O\left(\frac{\lg n}{\lg\lg n}\right).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 11.2-6]
+\end{problem}
+
+\begin{solution}
+设散列表有 $m$ 个槽，存储 $n$ 个关键字，装载因子为
+\[
+\alpha=\frac{n}{m}.
+\]
+设最长链长度为 $L$，并且已知每条链的长度。
+
+我们使用如下随机过程：
+
+\[
+\text{repeat}
+\]
+随机选择一个槽 $i\in\{1,2,\dots,m\}$，再随机选择一个位置
+\[
+j\in\{1,2,\dots,L\}.
+\]
+如果第 $i$ 条链的长度至少为 $j$，则返回该链中的第 $j$ 个元素；
+否则重新随机选择。
+
+下面证明该过程是均匀的。
+
+对于任意一个关键字 $x$，假设它位于第 $i$ 条链的第 $j$ 个位置。
+算法在一次尝试中选中它的概率为
+\[
+\frac{1}{m}\cdot \frac{1}{L}
+=
+\frac{1}{mL}.
+\]
+每个关键字都恰好对应一个这样的合法二元组 $(i,j)$，
+所以所有关键字在一次尝试中被选中的概率相同。
+因此，在算法成功返回时，返回的是所有 $n$ 个关键字中的均匀随机元素。
+
+一次尝试成功的概率为
+\[
+\frac{n}{mL}.
+\]
+因为
+\[
+\alpha=\frac{n}{m},
+\]
+所以成功概率为
+\[
+\frac{\alpha}{L}.
+\]
+因此期望尝试次数为
+\[
+\frac{L}{\alpha}.
+\]
+
+每次失败尝试只需要检查链长，时间为 $O(1)$。
+最后一次成功尝试中，需要沿链走到第 $j$ 个元素，最多花费
+\[
+O(L)
+\]
+时间。
+
+所以总期望运行时间为
+\[
+O\left(\frac{L}{\alpha}+L\right)
+=
+O\left(L\left(1+\frac{1}{\alpha}\right)\right).
+\]
+
+因此，该算法可以在
+\[
+O\left(L\left(1+\frac{1}{\alpha}\right)\right)
+\]
+的期望时间内，从散列表所有关键字中均匀随机返回一个关键字。
+
+\end{solution}
+\textit{致谢：本文档的部分内容排版参考并使用 ChatGPT 辅助修改手写版完成，以提高格式规范性与可读性。}
+\end{document}

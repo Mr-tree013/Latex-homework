@@ -1,0 +1,938 @@
+% 2-3-recurrence.tex
+
+\documentclass[a4paper, justified]{tufte-handout}
+\input{hw-preamble} % feel free to modify this file
+\title{第3讲: 分治法与递归}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年3月5日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 4.1-5]
+\end{problem}
+
+\begin{solution}
+设 $bestEnd(j)$ 表示所有以位置 $j$ 结尾的子数组中，和最大的那个子数组；设其和为 $S_j$，左端点为 $L_j$。再设 $best(j)$ 表示数组 $A[1..j]$ 中的最大子数组，其和为 $M_j$，左右端点为 $(l_j,r_j)$。
+
+先求 $bestEnd(j+1)$。任一以 $j+1$ 结尾的子数组都可写成 $A[i..j+1]$。它只有两种可能成为最优：
+
+一是只取最后一个元素，即子数组 $A[j+1..j+1]$；
+
+二是某个以 $j$ 结尾的最优子数组再向右扩展一位。因为若 $A[i..j+1]$ 且 $i\le j$ 是以 $j+1$ 结尾的最大子数组，则其前缀 $A[i..j]$ 必须是以 $j$ 结尾的最大子数组，否则可用更大的以 $j$ 结尾子数组替换，得到更大的 $A[\cdot..j+1]$，矛盾。
+
+因此有转移
+\[
+S_{j+1}=\max\{A[j+1],\,S_j+A[j+1]\}.
+\]
+若 $A[j+1]\ge S_j+A[j+1]$，则
+\[
+L_{j+1}=j+1;
+\]
+否则
+\[
+L_{j+1}=L_j.
+\]
+
+接着求 $best(j+1)$。数组 $A[1..j+1]$ 的最大子数组只可能是以下两类之一：
+
+一类完全落在前 $j$ 个元素中，即 $best(j)$；
+
+另一类必须以 $j+1$ 结尾，即 $bestEnd(j+1)$。
+
+故有
+\[
+M_{j+1}=\max\{M_j,\,S_{j+1}\}.
+\]
+若 $M_j\ge S_{j+1}$，则
+\[
+(l_{j+1},r_{j+1})=(l_j,r_j);
+\]
+否则
+\[
+(l_{j+1},r_{j+1})=(L_{j+1},\,j+1).
+\]
+
+边界条件为
+\[
+S_1=A[1],\quad L_1=1,
+\]
+\[
+M_1=A[1],\quad (l_1,r_1)=(1,1).
+\]
+
+由此可得非递归线性时间算法：
+
+
+\textsc{Maximum-Subarray-Linear}(A,n)
+\[
+\begin{array}{l}
+\quad S\leftarrow A[1],\quad L\leftarrow 1\\
+\quad M\leftarrow A[1],\quad l\leftarrow 1,\quad r\leftarrow 1\\
+\quad \textbf{for } j=2 \textbf{ to } n \textbf{ do}\\
+\qquad \textbf{if } A[j]\ge S+A[j] \textbf{ then}\\
+\qquad\qquad S\leftarrow A[j]\\
+\qquad\qquad L\leftarrow j\\
+\qquad \textbf{else}\\
+\qquad\qquad S\leftarrow S+A[j]\\
+\qquad \textbf{end if}\\
+\qquad \textbf{if } S>M \textbf{ then}\\
+\qquad\qquad M\leftarrow S\\
+\qquad\qquad l\leftarrow L,\quad r\leftarrow j\\
+\qquad \textbf{end if}\\
+\quad \textbf{end for}\\
+\quad \textbf{return } (l,r,M)
+\end{array}
+\]
+
+
+下面分析复杂度。算法只有一个从 $2$ 到 $n$ 的循环，共执行 $n-1$ 次。每次循环中只有常数次比较、加法和赋值操作，没有嵌套循环，也没有递归调用，因此总运行时间满足
+\[
+T(n)=T(n-1)+\Theta(1)=\Theta(n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 4.3-3]
+\end{problem}
+
+\begin{solution}
+设对所有 $m<n$，都有
+\[
+T(m)\ge (cm+1)\lg m,
+\]
+现证明
+\[
+T(n)\ge (cn+1)\lg n.
+\]
+
+由递归式
+\[
+T(n)=2T(\lfloor n/2\rfloor)+n,
+\]
+得
+\[
+T(n)-(cn+1)\lg n
+=2T(\lfloor n/2\rfloor)+n-(cn+1)\lg n.
+\]
+由归纳假设，
+\[
+T(\lfloor n/2\rfloor)\ge \bigl(c\lfloor n/2\rfloor+1\bigr)\lg \lfloor n/2\rfloor,
+\]
+因此
+\[
+T(n)-(cn+1)\lg n
+\ge 2\bigl(c\lfloor n/2\rfloor+1\bigr)\lg \lfloor n/2\rfloor+n-(cn+1)\lg n.
+\]
+又因为
+\[
+\lfloor n/2\rfloor\ge \frac{n-1}{2}\qquad (n\in \mathbb Z^+),
+\]
+且 $\lg x$ 单调递增，所以
+\[
+\lg \lfloor n/2\rfloor\ge \lg \frac{n-1}{2}.
+\]
+从而
+\[
+T(n)-(cn+1)\lg n
+\ge 2\left(c\frac{n-1}{2}+1\right)\lg \frac{n-1}{2}+n-(cn+1)\lg n.
+\]
+即
+\[
+T(n)-(cn+1)\lg n
+\ge \bigl(c(n-1)+2\bigr)\lg \frac{n-1}{2}+n-(cn+1)\lg n.
+\]
+将右边展开：
+\[
+= c(n-1)\lg \frac{n-1}{2}+2\lg \frac{n-1}{2}+n-cn\lg n-\lg n.
+\]
+把前一项改写为
+\[
+c(n-1)\lg \frac{n-1}{2}
+=cn\lg \frac{n-1}{2}-c\lg \frac{n-1}{2},
+\]
+故
+\[
+T(n)-(cn+1)\lg n
+\ge cn\lg \frac{n-1}{2}-cn\lg n
+-c\lg \frac{n-1}{2}+2\lg \frac{n-1}{2}+n-\lg n.
+\]
+整理得
+\[
+T(n)-(cn+1)\lg n
+\ge cn\lg \frac{n-1}{n}
+-cn\lg 2
++(2-c)\lg \frac{n-1}{2}
++n-\lg n.
+\]
+下面只保留足够证明非负的部分。由于当 $n\ge 2$ 时，
+\[
+\frac{n-1}{n}\ge \frac12,
+\]
+所以
+\[
+\lg \frac{n-1}{n}\ge -\lg 2.
+\]
+于是
+\[
+cn\lg \frac{n-1}{n}\ge -cn\lg 2.
+\]
+从而
+\[
+T(n)-(cn+1)\lg n
+\ge -2cn\lg 2+n+(2-c)\lg \frac{n-1}{2}-\lg n.
+\]
+对充分大的 $n$，后两项有下界，因此只要取常数 $c>0$ 足够小，使
+\[
+1-2c\lg 2\ge 0,
+\]
+就有
+\[
+T(n)-(cn+1)\lg n\ge 0.
+\]
+若 $\lg$ 以 $2$ 为底，则 $\lg 2=1$，取
+\[
+0<c\le \frac12
+\]
+即可。
+
+又因为当$n=1$时，$T(n)=T(1)>0$，归纳成立，故
+\[
+T(n)\ge (cn+1)\lg n.
+\]
+于是
+\[
+T(n)=\Omega(n\lg n).
+\]
+又已知
+\[
+T(n)=O(n\lg n),
+\]
+因此
+\[
+T(n)=\Theta(n\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 4.4-5]
+\end{problem}
+
+\begin{solution}
+设递归式为
+\[
+T(n)=T(n-1)+T(\lfloor n/2\rfloor)+n.
+\]
+
+用递归树估计其渐近上界。设第 $i$ 层所有结点对应的子问题规模之和为 $S_i$，则该层总代价就是 $S_i$。
+
+根结点规模为 $n$，所以
+\[
+S_0=n.
+\]
+若某一层有一个规模为 $m$ 的结点，则它的两个子结点规模分别至多为 $m-1$ 和 $\lfloor m/2\rfloor$，故下一层由它贡献的规模和至多为
+\[
+(m-1)+\lfloor m/2\rfloor \le (m-1)+\frac m2<\frac32 m.
+\]
+于是对整层求和可得
+\[
+S_{i+1}\le \frac32 S_i.
+\]
+归纳得
+\[
+S_i\le \left(\frac32\right)^i n.
+\]
+
+再看树高。沿着递归链，规模至少每次减少 $1$，因此高度至多为 $n$。故总代价满足
+\[
+T(n)\le \sum_{i=0}^{n-1} S_i
+\le \sum_{i=0}^{n-1} n\left(\frac32\right)^i
+= n\cdot \frac{(3/2)^n-1}{(3/2)-1}.
+\]
+所以
+\[
+T(n)=O\!\left(n\left(\frac32\right)^n\right).
+\]
+
+下面用代入法验证。设对所有小于 $n$ 的正整数，都有
+\[
+T(m)\le c\, m\left(\frac32\right)^m
+\]
+成立，其中 $c>0$ 为常数。则
+\[
+T(n)=T(n-1)+T(\lfloor n/2\rfloor)+n
+\]
+\[
+\le c(n-1)\left(\frac32\right)^{n-1}
++c\lfloor n/2\rfloor \left(\frac32\right)^{\lfloor n/2\rfloor}
++n.
+\]
+由于 $\lfloor n/2\rfloor\le n/2$，且当 $n\ge 2$ 时
+\[
+\left(\frac32\right)^{\lfloor n/2\rfloor}\le \left(\frac32\right)^{n-1},
+\]
+故
+\[
+T(n)\le c(n-1)\left(\frac32\right)^{n-1}
++c\frac n2\left(\frac32\right)^{n-1}+n
+= c\left(\frac32 n-1\right)\left(\frac32\right)^{n-1}+n.
+\]
+而
+\[
+c n\left(\frac32\right)^n
+= c\cdot \frac32 n\left(\frac32\right)^{n-1}.
+\]
+因此只需证明
+\[
+c\left(\frac32 n-1\right)\left(\frac32\right)^{n-1}+n
+\le c\cdot \frac32 n\left(\frac32\right)^{n-1},
+\]
+即
+\[
+n\le c\left(\frac32\right)^{n-1}.
+\]
+对充分大的 $n$ 这显然成立，因此适当增大常数 $c$ 后，归纳成立。
+
+故
+\[
+T(n)=O\!\left(n\left(\frac32\right)^n\right).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 4.5-4]
+\end{problem}
+
+\begin{solution}
+主方法不能直接套用标准三种情形。
+
+设
+\[
+a=4,\quad b=2,
+\]
+则
+\[
+n^{\log_b a}=n^{\log_2 4}=n^2.
+\]
+而递归中的非递归部分为
+\[
+f(n)=n^2\lg n.
+\]
+
+主方法第一种情况要求 $f(n)=O(n^{\log_b a-\varepsilon})$，
+第二种情况要求$f(n)=\Theta\!\left(n^{\log_b a}\right),$
+这里都不成立。  
+
+第三种情况要求 $f(n)=\Omega(n^{\log_b a+\varepsilon})$，这里也不成立，因为 $n^2\lg n$ 不是在多项式意义上大于 $n^2$。
+
+所以不能直接应用主方法，可用递归树分析
+
+下面用递归树求上界。
+
+第 $k$ 层有$4^k$个子问题，每个子问题规模为$\frac{n}{2^k}$.
+因此该层总代价为
+\[
+4^k\left(\frac{n}{2^k}\right)^2 \lg \frac{n}{2^k}
+= n^2 \lg \frac{n}{2^k}.
+\]
+又因为
+\[
+\lg \frac{n}{2^k}=\lg n-k,
+\]
+故第 $k$ 层总代价为$n^2(\lg n-k)$.
+
+递归一直进行到子问题规模为 $1$，故树高为$\lg n$.
+于是总成本为
+\[
+T(n)=\sum_{k=0}^{\lg n} n^2(\lg n-k).
+\]
+令 $m=\lg n$，则
+\[
+T(n)=n^2\sum_{k=0}^{m}(m-k)
+= n^2\sum_{j=0}^{m}j
+= n^2\cdot \frac{m(m+1)}{2}.
+\]
+代回 $m=\lg n$，得
+\[
+T(n)=n^2\cdot \frac{\lg n(\lg n+1)}{2}.
+\]
+因此
+\[
+T(n)=\Theta(n^2\lg^2 n).
+\]
+
+所以这个递归式的一个渐近上界是
+\[
+O(n^2\lg^2 n),
+\]
+更精确地说，
+\[
+T(n)=\Theta(n^2\lg^2 n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 4-1]
+\end{problem}
+
+\begin{solution}
+\[
+\text{a.}\quad T(n)=2T(n/2)+n^4.
+\]
+由主方法，
+\[
+a=2,\ b=2,\ n^{\log_b a}=n,\ f(n)=n^4=\Omega(n^{1+\varepsilon}),
+\]
+故
+\[
+T(n)=\Theta(n^4).
+\]
+上界代入：若对 $m<n$ 有 $T(m)\le c m^4$，则
+\[
+T(n)\le 2c(n/2)^4+n^4=\left(\frac c8+1\right)n^4\le cn^4
+\]
+当 $c\ge 8/7$ 时成立；下界同理，
+\[
+T(n)\ge n^4=\Omega(n^4).
+\]
+
+\[
+\text{b.}\quad T(n)=T(7n/10)+n.
+\]
+由主方法，
+\[
+a=1,\ b=10/7,\ n^{\log_b a}=1,\ f(n)=n=\Omega(n^{0+\varepsilon}),
+\]
+故
+\[
+T(n)=\Theta(n).
+\]
+上界代入：若 $T(m)\le cm$，则
+\[
+T(n)\le c(7n/10)+n=\left(\frac{7c}{10}+1\right)n\le cn
+\]
+当 $c\ge 10/3$ 时成立；下界显然
+\[
+T(n)\ge n=\Omega(n).
+\]
+
+\[
+\text{c.}\quad T(n)=16T(n/4)+n^2.
+\]
+由主方法，
+\[
+a=16,\ b=4,\ n^{\log_b a}=n^2,\ f(n)=\Theta(n^2),
+\]
+属第二种情形，故
+\[
+T(n)=\Theta(n^2\lg n).
+\]
+上界代入：若 $T(m)\le c m^2\lg m$，则
+\[
+T(n)\le 16c(n/4)^2\lg(n/4)+n^2
+=cn^2(\lg n-2)+n^2
+\le cn^2\lg n
+\]
+当 $c\ge 1/2$ 时成立；下界同理可得
+\[
+T(n)=\Omega(n^2\lg n).
+\]
+
+\[
+\text{d.}\quad T(n)=7T(n/3)+n^2.
+\]
+由主方法，
+\[
+a=7,\ b=3,\ n^{\log_3 7}<n^2,
+\]
+故
+\[
+T(n)=\Theta(n^2).
+\]
+上界代入：若 $T(m)\le c m^2$，则
+\[
+T(n)\le 7c(n/3)^2+n^2=\left(\frac79 c+1\right)n^2\le cn^2
+\]
+当 $c\ge 9/2$ 时成立；下界显然
+\[
+T(n)\ge n^2=\Omega(n^2).
+\]
+
+\[
+\text{e.}\quad T(n)=7T(n/2)+n^2.
+\]
+由主方法，
+\[
+a=7,\ b=2,\ n^{\log_2 7}>n^2,
+\]
+故
+\[
+T(n)=\Theta(n^{\log_2 7}).
+\]
+上界代入：若 $T(m)\le c m^{\log_2 7}$，则
+\[
+T(n)\le 7c(n/2)^{\log_2 7}+n^2
+=cn^{\log_2 7}+n^2
+\le c'n^{\log_2 7},
+\]
+故为
+\[
+O(n^{\log_2 7});
+\]
+而由
+\[
+T(n)\ge 7T(n/2)
+\]
+递推即得
+\[
+T(n)=\Omega(n^{\log_2 7}).
+\]
+
+\[
+\text{f.}\quad T(n)=2T(n/4)+\sqrt n.
+\]
+由主方法，
+\[
+a=2,\ b=4,\ n^{\log_b a}=n^{1/2},\ f(n)=\Theta(n^{1/2}),
+\]
+属第二种情形，故
+\[
+T(n)=\Theta(\sqrt n\lg n).
+\]
+上界代入：若 $T(m)\le c\sqrt m\,\lg m$，则
+\[
+T(n)\le 2c\sqrt{n/4}\,\lg(n/4)+\sqrt n
+=c\sqrt n(\lg n-2)+\sqrt n
+\le c\sqrt n\,\lg n
+\]
+当 $c\ge 1/2$ 时成立；下界同理得
+\[
+T(n)=\Omega(\sqrt n\lg n).
+\]
+
+\[
+\text{g.}\quad T(n)=T(n-2)+n^2.
+\]
+递推展开得
+\[
+T(n)=T(n-2k)+\sum_{i=0}^{k-1}(n-2i)^2.
+\]
+取 $k=\lfloor n/2\rfloor$，则一直展开到基例，故
+\[
+T(n)=\Theta\!\left(\sum_{j\le n,\ j\equiv n\!\!\!\pmod 2} j^2\right).
+\]
+该和就是一半奇数项或偶数项的平方和，与全部平方和同阶，因此由
+\[
+\sum_{j=1}^n j^2=\frac{n(n+1)(2n+1)}{6}=\Theta(n^3)
+\]
+可得
+\[
+T(n)=\Theta(n^3).
+\]
+
+综上，
+\[
+\text{a } \Theta(n^4),\qquad
+\text{b } \Theta(n),\qquad
+\text{c } \Theta(n^2\lg n),
+\]
+\[
+\text{d } \Theta(n^2),\qquad
+\text{e } \Theta(n^{\log_2 7}),\qquad
+\text{f } \Theta(\sqrt n\lg n),\qquad
+\text{g } \Theta(n^3).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 4-3 (Except $b,e$ and $j$)]
+\end{problem}
+
+\begin{solution}
+\[
+\text{a.}\quad T(n)=4T(n/3)+n\lg n.
+\]
+由主方法，
+\[
+a=4,\ b=3,\ n^{\log_b a}=n^{\log_3 4},
+\]
+且
+\[
+n\lg n=O\!\left(n^{\log_3 4-\varepsilon}\right),
+\]
+故
+\[
+T(n)=\Theta\!\left(n^{\log_3 4}\right).
+\]
+上界代入：若 $T(m)\le c m^{\log_3 4}$，则
+\[
+T(n)\le 4c(n/3)^{\log_3 4}+n\lg n=c n^{\log_3 4}+n\lg n\le c'n^{\log_3 4}.
+\]
+下界代入：由
+\[
+T(n)\ge 4T(n/3),
+\]
+递推即得
+\[
+T(n)=\Omega\!\left(n^{\log_3 4}\right).
+\]
+
+\[
+\text{c.}\quad T(n)=4T(n/2)+n^2\sqrt n.
+\]
+由主方法，
+\[
+a=4,\ b=2,\ n^{\log_b a}=n^2,\quad f(n)=n^{5/2}=\Omega(n^{2+\varepsilon}),
+\]
+故
+\[
+T(n)=\Theta(n^{5/2}).
+\]
+上界代入：若 $T(m)\le c m^{5/2}$，则
+\[
+T(n)\le 4c(n/2)^{5/2}+n^{5/2}=\left(\frac{c}{\sqrt2}+1\right)n^{5/2}\le cn^{5/2}
+\]
+当 $c\ge \frac{\sqrt2}{\sqrt2-1}$ 时成立；下界显然
+\[
+T(n)\ge n^{5/2}=\Omega(n^{5/2}).
+\]
+
+\[
+\text{d.}\quad T(n)=3T(n/3-2)+n/2.
+\]
+注意到n很大时忽略-2的影响
+\[
+T(n)=\Theta(n\lg n).
+\]
+上界代入：若 $T(m)\le c m\lg m$，则
+\[
+T(n)\le 3c(n/3-2)\lg(n/3-2)+n/2
+\le c(n-6)(\lg n-\lg 3)+n/2\le cn\lg n
+\]
+对充分大 $n$ 成立。下界代入：若 $T(m)\ge c m\lg m$，则
+\[
+T(n)\ge 3c(n/3-2)\lg(n/3-2)+n/2=\Omega(n\lg n).
+\]
+故
+\[
+T(n)=\Theta(n\lg n).
+\]
+
+\[
+\text{f.}\quad T(n)=T(n/2)+T(n/4)+T(n/8)+n.
+\]
+猜测
+\[
+T(n)=\Theta(n).
+\]
+上界代入：若 $T(m)\le cm$，则
+\[
+T(n)\le c\frac n2+c\frac n4+c\frac n8+n=\left(\frac78c+1\right)n\le cn
+\]
+当 $c\ge 8$ 时成立。下界显然
+\[
+T(n)\ge n=\Omega(n).
+\]
+故
+\[
+T(n)=\Theta(n).
+\]
+
+\[
+\text{g.}\quad T(n)=T(n-1)+\frac1n.
+\]
+展开得
+\[
+T(n)=T(1)+\sum_{k=2}^n \frac1k.
+\]
+由调和级数估计
+\[
+\int_1^n \frac{dx}{x}\le \sum_{k=1}^n \frac1k \le 1+\int_1^n \frac{dx}{x},
+\]
+故
+\[
+T(n)=\Theta(\lg n).
+\]
+
+\[
+\text{h.}\quad T(n)=T(n-1)+\lg n.
+\]
+展开得
+\[
+T(n)=T(1)+\sum_{k=2}^n \lg k
+= T(1)+\lg(n!).
+\]
+由斯特林公式
+\[
+n!\sim \sqrt{2\pi n}\left(\frac ne\right)^n,
+\]
+取对数得
+\[
+\lg(n!)=n\lg n-\Theta(n),
+\]
+故
+\[
+T(n)=\Theta(n\lg n).
+\]
+
+\[
+\text{i.}\quad T(n)=T(n-2)+\frac{1}{\lg n}.
+\]
+
+
+不妨 $n$ 为偶数，则设基例为 $T(2)$，有
+\[
+T(n)=T(2)+\sum_{j=1}^{(n-2)/2}\frac{1}{\lg(n-2j+2)}
+= T(2)+\sum_{k=1}^{n/2-1}\frac{1}{\lg(2k)}.
+\]
+
+下面分别证明上界与下界。
+
+先证上界。以偶数情形为例，
+\[
+T(n)=T(2)+\sum_{k=1}^{n/2-1}\frac{1}{\lg(2k)}.
+\]
+把求和分成两段：
+\[
+\sum_{k=1}^{n/2-1}\frac{1}{\lg(2k)}
+=
+\sum_{k=1}^{\sqrt n}\frac{1}{\lg(2k)}
++\sum_{k=\sqrt n+1}^{n/2-1}\frac{1}{\lg(2k)}.
+\]
+第一段至多有 $\sqrt n$ 项，且每项都是常数量级，因此
+\[
+\sum_{k=1}^{\sqrt n}\frac{1}{\lg(2k)}=O(\sqrt n).
+\]
+对第二段，当 $k>\sqrt n$ 时有 $2k>2\sqrt n$，故
+\[
+\lg(2k)\ge \lg(2\sqrt n)=\frac12\lg n+\lg 2=\Omega(\lg n),
+\]
+从而每一项都满足
+\[
+\frac{1}{\lg(2k)}=O\!\left(\frac{1}{\lg n}\right).
+\]
+而第二段共有 $O(n)$ 项，所以
+\[
+\sum_{k=\sqrt n+1}^{n/2-1}\frac{1}{\lg(2k)}
+=O\!\left(\frac{n}{\lg n}\right).
+\]
+于是
+\[
+T(n)=O(\sqrt n)+O\!\left(\frac{n}{\lg n}\right)
+=O\!\left(\frac{n}{\lg n}\right),
+\]
+因为
+\[
+\sqrt n=o\!\left(\frac{n}{\lg n}\right).
+\]
+
+再证下界。仍以偶数情形为例，
+\[
+T(n)=T(2)+\sum_{k=1}^{n/2-1}\frac{1}{\lg(2k)}.
+\]
+对所有 $1\le k\le n/2-1$，都有 $2k\le n$，故
+\[
+\lg(2k)\le \lg n,
+\]
+于是
+\[
+\frac{1}{\lg(2k)}\ge \frac{1}{\lg n}.
+\]
+因此
+\[
+T(n)\ge T(2)+\sum_{k=1}^{n/2-1}\frac{1}{\lg n}
+= T(2)+\frac{n/2-1}{\lg n}
+= \Omega\!\left(\frac{n}{\lg n}\right).
+\]
+
+综上，上下界合并得
+\[
+T(n)=\Theta\!\left(\frac{n}{\lg n}\right).
+\]
+
+若写成奇数情形，证明完全相同，只需把 $\lg(2k)$ 换成 $\lg(2k+1)$，结论不变。因此对所有 $n$，
+\[
+\boxed{\,T(n)=\Theta\!\left(\frac{n}{\lg n}\right)\, }.
+\]
+
+
+综上，
+\[
+\text{a } \Theta\!\left(n^{\log_3 4}\right),\qquad
+\text{c } \Theta(n^{5/2}),\qquad
+\text{d } \Theta(n\lg n),
+\]
+\[
+\text{f } \Theta(n),\qquad
+\text{g } \Theta(\lg n),\qquad
+\text{h } \Theta(n\lg n),\qquad
+\text{i } \Theta\!\left(\frac n{\lg n}\right).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 4-3 ($b,e$ and $j$)]
+\end{problem}
+
+\begin{solution}
+\[
+\text{b.}\quad T(n)=3T(n/3)+\frac{n}{\lg n}.
+\]
+
+作换元，令
+\[
+n=3^m,\qquad S(m)=\frac{T(3^m)}{3^m}.
+\]
+则原递归化为
+\[
+S(m)=S(m-1)+\frac{1}{\lg(3^m)}
+= S(m-1)+\frac{1}{m\lg 3}.
+\]
+反复展开得
+\[
+S(m)=S(1)+\frac{1}{\lg 3}\sum_{k=2}^m \frac1k.
+\]
+由调和级数（同h进行放缩）
+\[
+\sum_{k=2}^m \frac1k=\Theta(\lg m),
+\]
+故
+\[
+S(m)=\Theta(\lg m).
+\]
+代回 $m=\log_3 n=\Theta(\lg n)$，得
+\[
+T(n)=3^m S(m)=n\cdot \Theta(\lg m)
+= \Theta(n\lg\lg n).
+\]
+
+
+\[
+\text{e.}\quad T(n)=2T(n/2)+\frac{n}{\lg n}.
+\]
+
+同样换元，令
+\[
+n=2^m,\qquad S(m)=\frac{T(2^m)}{2^m}.
+\]
+则
+\[
+S(m)=S(m-1)+\frac{1}{\lg(2^m)}
+= S(m-1)+\frac{1}{m}.
+\]
+
+故
+\[
+S(m)=\Theta(\ln m)=\Theta(\lg m),
+\]
+于是
+\[
+T(n)=\Theta(n\lg\lg n).
+\]
+
+\[
+\text{j.}\quad T(n)=\sqrt n\,T(\sqrt n)+n.
+\]
+
+令
+\[
+S(n)=\frac{T(n)}{n},
+\]
+则递归式化为
+\[
+S(n)=S(\sqrt n)+1.
+\]
+不断迭代，有
+\[
+S(n)=S\!\left(n^{1/2}\right)+1
+= S\!\left(n^{1/2^2}\right)+2
+= \cdots
+= S\!\left(n^{1/2^k}\right)+k.
+\]
+当
+\[
+n^{1/2^k}
+\]
+降到常数时递归停止。设此时
+\[
+n^{1/2^k}\le c,
+\]
+两边取对数得
+\[
+\frac{\lg n}{2^k}\le \lg c,
+\]
+即
+\[
+2^k=\Omega(\lg n),
+\]
+所以
+\[
+k=\Omega(\lg\lg n).
+\]
+反过来，只要
+\[
+2^k\ge \lg n,
+\]
+就有
+\[
+n^{1/2^k}\le 2,
+\]
+从而递归到达基例，因此
+\[
+k=O(\lg\lg n).
+\]
+综上，
+\[
+k=\Theta(\lg\lg n).
+\]
+而基例处 $S(\cdot)$ 为常数，所以
+\[
+S(n)=\Theta(\lg\lg n).
+\]
+于是
+\[
+T(n)=nS(n)=\Theta(n\lg\lg n).
+\]
+
+因此三问的结果都是
+\[
+\text{b. } \Theta(n\lg\lg n),\qquad
+\text{e. } \Theta(n\lg\lg n),\qquad
+\text{j. } \Theta(n\lg\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+% 如果需要反馈你可以使用：
+%\beginfb 
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+\vspace{1em}
+\begin{center}
+\footnotesize
+\textit{致谢：本文档的部分内容排版参考并使用 ChatGPT 辅助修改手写版完成，以提高格式规范性与可读性。}
+\end{center}
+
+\end{document}

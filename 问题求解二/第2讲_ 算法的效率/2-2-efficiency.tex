@@ -1,0 +1,756 @@
+% 2-2-counting.tex
+
+\documentclass[a4paper, justified]{tufte-handout}
+\input{hw-preamble} % feel free to modify this file
+\title{第2讲: 算法的效率}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年2月26日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.1]
+\end{problem}
+
+\begin{solution}
+先分析原程序的代价。原程序有两个长度为 $N$ 的循环。
+
+第一个循环中，每次都要做一次比较 $BT(i)>M$，然后计算AT（I）
+
+
+若把 $(1-Rh)$、$(1-Rl)$ 都在循环内现算，则这一轮每个元素需要
+\[
+1\text{ 次比较}+1\text{ 次减法}+1\text{ 次乘法}.
+\]
+
+第二个循环中，每次同样要做一次比较，再计算税额并累加到 $Th$ 或 $Tl$，所以每个元素需要
+\[
+1\text{ 次比较}+1\text{ 次乘法}+1\text{ 次加法}.
+\]
+
+因此原程序总计为：
+\[
+2N\text{ 次比较},\qquad
+N\text{ 次减法},\qquad
+2N\text{ 次乘法},\qquad
+N\text{ 次加法}.
+\]
+
+\medskip
+
+可以做如下变换。
+
+\begin{enumerate}
+\item \textbf{把两个循环合并成一个循环。}
+
+对于每个 $BT(i)$，在判断出它适用哪一个税率后，就可以同时算出 $AT(i)$ 和对应的税额累加到 $Th$ 或 $Tl$ 中，因此没有必要做第二次遍历。
+
+合并后，比较次数从2N将为N
+
+\item \textbf{先算税额，再由税额得到税后工资。}
+
+对于某个工资 $BT(i)$，若适用税率 $R$，原程序分别计算
+\[
+AT(i)=BT(i)(1-R),\qquad \text{tax}=BT(i)R.
+\]
+这两式都含有一次乘法，所以总共要做两次乘法。
+
+但注意到
+\[
+AT(i)=BT(i)-\text{tax},
+\]
+所以只需先算一次
+\[
+\text{tax}=BT(i)R,
+\]
+再做一次减法
+\[
+AT(i)=BT(i)-\text{tax}.
+\]
+这样就把每个元素的两次乘法减少为一次乘法。
+
+也就是说，合并后每个元素只需
+\[
+1\text{ 次比较}+1\text{ 次乘法}+1\text{ 次减法}+1\text{ 次加法}.
+\]
+于是整个程序变为
+\[
+N\text{ 次比较},\qquad
+N\text{ 次乘法},\qquad
+N\text{ 次减法},\qquad
+N\text{ 次加法}.
+\]
+
+与原程序相比：
+\[
+\text{比较次数减少 }N,\qquad
+\text{乘法次数减少 }N.
+\]
+减法和加法次数在这个写法下分别仍为 $N$ 和 $N$。
+
+\end{enumerate}
+
+因此，（a）中尽可能高效的程序可以写成下面的形式：
+
+\[
+Th\leftarrow 0,\qquad Tl\leftarrow 0;
+\]
+\[
+\text{for } i=1\text{ to }N\text{ do}
+\]
+\[
+\qquad \text{if } BT(i)>M \text{ then}
+\]
+\[
+\qquad\qquad tax\leftarrow BT(i)\times Rh;
+\]
+\[
+\qquad\qquad AT(i)\leftarrow BT(i)-tax;
+\]
+\[
+\qquad\qquad Th\leftarrow Th+tax;
+\]
+\[
+\qquad \text{else}
+\]
+\[
+\qquad\qquad tax\leftarrow BT(i)\times Rl;
+\]
+\[
+\qquad\qquad AT(i)\leftarrow BT(i)-tax;
+\]
+\[
+\qquad\qquad Tl\leftarrow Tl+tax.
+\]
+
+\medskip
+
+这时程序仍然是线性时间：
+\[
+T(N)=\Theta(N),
+\]
+因为只做了一次长度为 $N$ 的扫描；但常数项比原程序更小，因为比较次数和乘法次数都减少了。
+
+\bigskip
+
+（b）由题意可知，工资额不小于M。这带来新的优化：当 $BT(i)=M$ 时，低税率分支里的两个量都是常数，
+\[
+\text{低税税额}=M\cdot Rl,
+\qquad
+\text{低税税后工资}=M-MRl=M(1-Rl).
+\]
+因此可以在循环外先算
+\[
+tax_M\leftarrow M\cdot Rl,\qquad at_M\leftarrow M-tax_M.
+\]
+之后凡是遇到 $BT(i)=M$，直接赋值
+\[
+AT(i)\leftarrow at_M,\qquad Tl\leftarrow Tl+tax_M,
+\]
+不再需要乘法，也不再需要为该元素再做一次减法。
+
+于是改进后的程序可写成：
+
+\[
+Th\leftarrow 0,\qquad Tl\leftarrow 0;
+\]
+\[
+tax_M\leftarrow M\cdot Rl,\qquad at_M\leftarrow M-tax_M;
+\]
+\[
+\text{for } i=1\text{ to }N\text{ do}
+\]
+\[
+\qquad \text{if } BT(i)=M \text{ then}
+\]
+\[
+\qquad\qquad AT(i)\leftarrow at_M;
+\]
+\[
+\qquad\qquad Tl\leftarrow Tl+tax_M;
+\]
+\[
+\qquad \text{else}
+\]
+\[
+\qquad\qquad tax\leftarrow BT(i)\times Rh;
+\]
+\[
+\qquad\qquad AT(i)\leftarrow BT(i)-tax;
+\]
+\[
+\qquad\qquad Th\leftarrow Th+tax.
+\]
+
+\medskip
+
+设恰好有 $k$ 个元素满足
+\[
+BT(i)=M.
+\]
+那么：
+
+\begin{itemize}
+\item 比较次数仍然是 $N$；
+\item 对于这 $k$ 个元素，不再需要乘法和减法；
+\item 对于其余 $N-k$ 个元素，每个仍需 $1$ 次乘法、$1$ 次减法、$1$ 次加法。
+\end{itemize}
+
+所以循环中的算术运算变为
+\[
+(N-k)\text{ 次乘法},\qquad
+(N-k)\text{ 次减法},\qquad
+N\text{ 次加法},
+\]
+另外循环外只多了常数次预处理：
+\[
+1\text{ 次乘法}+1\text{ 次减法}.
+\]
+
+因此，相比（a）的最优单循环程序，（b）进一步节省了
+\[
+k\text{ 次乘法和 }k\text{ 次减法},
+\]
+其中 $k$ 是等于 $M$ 的工资个数。
+
+\medskip
+
+从渐近阶看，程序仍然是
+\[
+\Theta(N),
+\]
+因为无论如何都要扫描全部 $N$ 个工资；但常数项进一步下降了。
+
+更具体地说：
+
+\begin{itemize}
+\item 若 $k=0$，即没有工资恰好等于 $M$，则几乎没有额外收益；
+\item 若 $k=N$，即所有工资都等于 $M$，则循环内完全不需要乘法和减法，只剩下比较、赋值和加法，改进最明显；
+\item 一般情况下，收益与 $k$ 成正比。
+\end{itemize}
+
+所以，（b）中的改进率可以用k/N来刻画；等于 $M$ 的工资越多，节省的运算越多。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.2]
+\end{problem}
+
+\begin{solution}
+六组的最小正整数 \(N\) 依次为
+\[
+\boxed{1,\ 1,\ 7,\ 7,\ 22,\ 5}.
+\]
+
+分别说明如下：
+
+\[
+\text{(1)}\quad 4\log_2 N<\frac N2
+\]
+当 \(N=1\) 时，
+\[
+0<\frac12,
+\]
+所以最小正整数为
+\[
+\boxed{1}.
+\]
+
+\[
+\text{(2)}\quad 100N\log_2 N<N^2
+\]
+当 \(N=1\) 时，
+\[
+0<1,
+\]
+所以最小正整数为
+\[
+\boxed{1}.
+\]
+
+\[
+\text{(3)}\quad 6N^5<N^6
+\]
+等价于
+\[
+6<N.
+\]
+故最小正整数为
+\[
+\boxed{7}.
+\]
+
+\[
+\text{(4)}\quad 12\cdot 2^N<3^N
+\]
+等价于
+\[
+12<\left(\frac32\right)^N.
+\]
+检验可得
+\[
+\left(\frac32\right)^6=\frac{729}{64}<12,\qquad
+\left(\frac32\right)^7=\frac{2187}{128}>12.
+\]
+所以最小正整数为
+\[
+\boxed{7}.
+\]
+
+\[
+\text{(5)}\quad 4N^{\log_2 N}<2^N
+\]
+因为
+\[
+N^{\log_2 N}=2^{(\log_2 N)^2},
+\]
+所以原不等式等价于
+\[
+2+(\log_2 N)^2<N.
+\]
+检验
+\[
+N=21:\quad 2+(\log_2 21)^2\approx 21.27>21,
+\]
+\[
+N=22:\quad 2+(\log_2 22)^2\approx 21.87<22.
+\]
+故最小正整数为
+\[
+\boxed{22}.
+\]
+
+\[
+\text{(6)}\quad 100\cdot 2^N<N\cdot 2^{N\log_2 N}
+\]
+两边同时除以 \(2^N\)，得
+\[
+100<N\cdot 2^{N\log_2 N-N}.
+\]
+又因为
+\[
+2^{N\log_2 N}=(2^{\log_2 N})^N=N^N,
+\]
+所以原不等式等价于
+\[
+100\cdot 2^N<N^{N+1}.
+\]
+检验：
+\[
+N=4:\quad 100\cdot 2^4=1600>4^5=1024,
+\]
+\[
+N=5:\quad 100\cdot 2^5=3200<5^6=15625.
+\]
+故最小正整数为
+\[
+\boxed{5}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.3]
+\end{problem}
+
+\begin{solution}
+设四个算法的乘法次数分别为 \(T_1(n),T_2(n),T_3(n),T_4(n)\)。
+
+
+\textbf{(1) Pwr1}
+
+循环执行 \(n\) 次，每次做一次乘法，所以$T_1(n)=n$.
+因此
+$$
+T_1(n)=\Theta(n).
+$$
+
+
+\textbf{(2) Pwr2}
+
+
+递推式为
+$$
+T_2(0)=0,\qquad T_2(n)=T_2(n-1)+1\quad (n\ge 1).
+$$
+解得$T_2(n)=n.$
+因此
+$$
+T_2(n)=\Theta(n).
+$$
+
+\textbf{(3) Pwr3}
+
+
+若 \(E\) 为偶数，做一次乘法后令 \(E\leftarrow E/2\)；
+
+若 \(E\) 为奇数，做一次乘法后令 \(E\leftarrow E-1\)。
+
+所以总乘法次数等于：
+
+$$
+T_3(n)=\bigl(\text{奇数步次数}\bigr)+\bigl(\text{偶数步次数}\bigr).
+$$
+
+其中：
+
+$$
+\text{奇数步次数}=\operatorname{popcount}(n),
+$$
+
+$$
+\text{偶数步次数}=\lfloor \log_2 n\rfloor \qquad (n\ge 1).
+$$
+
+故
+$$
+T_3(n)=\operatorname{popcount}(n)+\lfloor \log_2 n\rfloor.
+$$
+
+又因为若
+$$
+2^{k-1}\le n<2^k,
+$$
+则
+$$
+\operatorname{popcount}(n)\le k,\qquad \lfloor \log_2 n\rfloor = k-1,
+$$
+所以
+$$
+T_3(n)\le 2k-1=O(\log n).
+$$
+
+当$n=2^k-1$时，二进制全为 \(1\)，于是
+$$
+\operatorname{popcount}(n)=k,
+$$
+从而
+$$
+T_3(n)=k+(k-1)=2k-1=\Omega(\log n).
+$$
+
+因此
+$$
+T_3(n)=\Theta(\log n).
+$$
+
+$$
+\textbf{(4) Pwr4}
+$$
+
+与 \(Pwr3\) 完全一样：
+
+奇数分支做一次乘法，偶数分支也做一次乘法，因此
+$$
+T_4(n)=\operatorname{popcount}(n)+\lfloor \log_2 n\rfloor.
+$$
+
+同理可得
+$$
+T_4(n)=\Theta(\log n).
+$$
+
+$$
+\textbf{结论}
+$$
+
+$$
+T_1(n)=n,\qquad T_2(n)=n,
+$$
+
+$$
+T_3(n)=T_4(n)=\operatorname{popcount}(n)+\lfloor \log_2 n\rfloor.
+$$
+
+所以四个算法的最坏情况时间复杂度分别为
+$$
+\boxed{\Theta(n),\ \Theta(n),\ \Theta(\log n),\ \Theta(\log n)}.
+$$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.10]
+\end{problem}
+
+\begin{solution}
+设树 $T$ 共有 $N$ 个结点。
+
+Exercises 4.2 中的算法都可以看成同一个递归的深度优先遍历（DFS）模板：对当前结点做常数时间处理，并把当前深度作为参数传入，对其所有子结点继续递归。最后按照题目要求对递归过程中得到的信息求和、计数或判断。
+
+设结点 $v$ 的子结点个数为 $d(v)$。访问 $v$ 时：
+
+\begin{itemize}
+\item 对 $v$ 本身的处理是常数时间，即 $O(1)$；
+\item 枚举并递归访问它的所有子结点需要 $O(d(v))$ 时间。
+\end{itemize}
+
+因此，整棵树上的总运行时间为
+\[
+\sum_{v \in T} O(1+d(v))
+= O!\left(\sum_{v \in T} 1 + \sum_{v \in T} d(v)\right).
+\]
+
+又因为
+\[
+\sum_{v \in T} 1 = N,
+\qquad
+\sum_{v \in T} d(v) = N-1,
+\]
+其中第二个等式成立是因为树中所有结点的出度之和等于边数，而一棵有 $N$ 个结点的树恰有 $N-1$ 条边。
+
+所以
+\[
+O!\left(N + (N-1)\right)=O(N).
+\]
+
+因此4.2 中各题的最坏情况时间复杂度均为 $O(N)$：
+
+
+4.3 中的算法都可以看成同一个广度优先遍历（BFS）模板：先将根结点入队，然后反复处理队首结点，将其所有子结点入队，再将该结点出队，直到队列为空。在处理队首结点时，根据题意更新相应结果。
+
+其复杂度来源如下：
+
+\begin{itemize}
+\item 每个结点至多入队一次、出队一次；
+\item 每次入队、出队、读取队首、判空都是常数时间；
+\item 每条父子边只会在扫描父结点的子结点时被检查一次。
+\end{itemize}
+
+因此总时间为
+[
+O(N) + O(N-1) = O(N).
+]
+
+所以，Exercise 4.3 中各题的最坏情况时间复杂度也都为 $O(N)$：
+
+综上，Exercises 4.2 和 4.3 中所有算法的最坏情况时间复杂度均为
+[
+O(N).
+]
+
+原因是：无论采用 DFS 还是 BFS，最坏情况下都需要访问每一个结点一次，并且每条父子关系只会被检查一次，因此总运行时间与结点数 $N$ 成线性关系。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.11]
+\end{problem}
+
+\begin{solution}
+设整棵表达式树共有 $N$ 个结点。
+
+对练习 4.7 中的广度优先算法，在最坏情况下，必须访问所有结点后才能判断该表达式是否 balanced，因此每个结点至多被访问一次，时间复杂度为 $O(N)$。
+
+空间方面，BFS 需要维护一个队列。最坏情况下，某一层（比如最后一层全都在队列中）可能同时包含数量级为 $N$ 的结点，因此队列的最大规模为 $O(N)$。故该算法的空间复杂度为 $O(N)$。
+
+所以，4.7 中 BFS 算法的复杂度为：
+
+时间复杂度 $O(N)$，空间复杂度 $O(N)$。  
+时间复杂度 $O(N)$,空间复杂度 $O(N)$.
+
+下面将其与一种直接的深度优先做法比较。该做法为：对整棵树进行 DFS；每遇到一个二元运算结点，就调用4.6 中的同构判定算法，检查它的左右子树是否同构。
+
+设某个二元运算结点对应子树的规模为 $s$，则在该结点上调用一次 4.6 的同构判定，需要比较两棵对应子树中的结点，时间复杂度为 $O(s)$。因此，这种直接 DFS 做法的总时间开销，等于所有二元运算结点处子树规模之和。
+
+若树较平衡，则可以按层分析。设第 $i$ 层有约 $2^i$ 个结点，而该层每个结点对应子树的规模约为 $N/2^i$，则这一层所有同构判定的总代价约为
+
+\[
+2^i \cdot \frac{N}{2^i} = N.
+\]
+
+由于递归运算是从底向上进行的，最差的情况下，树高为 $O(\log N)$，则这样的层数共有 $O(\log N)$ 层，因此总时间复杂度为
+
+\[
+O(N \log N).
+\]
+
+所以，直接 DFS 并在每个二元运算结点调用同构判定时，其时间复杂度为 $O(N \log N)$。
+
+再看空间复杂度。因为 DFS 递归本身需要调用栈。递归栈深度等于树高：若树较平衡，则树高为 $O(\log N)$；若树退化成链，则树高为 $O(N)$。因此按最坏情况分析，其空间复杂度为
+
+\[
+O(N).
+\]
+
+综上，两种方法的复杂度比较如下：
+
+\begin{itemize}
+    \item BFS 方法：$O(N)$ 时间, $O(N)$ 空间;
+    \item 直接 DFS + 同构判定：$O(N\log N)$ 时间, $O(N)$ 最坏空间.
+\end{itemize}
+
+因此，练习 4.7 中基于 BFS 的算法在最坏情况下时间复杂度更优；而直接 DFS 的方法虽然在平衡树上栈空间可为 $O(\log N)$，但其时间复杂度仍高于 BFS。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.15]
+\end{problem}
+
+\begin{solution}
+设输入串长度为 $N$，并且只把符号比较，即 $eq$ 的调用次数，计入时间复杂度。
+
+Pal4 定义为：
+令 $X \leftarrow S,\ E \leftarrow true$；
+当 $X \neq \Lambda$ 且 $E=true$ 时，执行
+若 $eq(head(X),last(X))$，则 $X \leftarrow all\text{-}but\text{-}last(tail(X))$；
+否则 $E \leftarrow false$；
+最后返回 $E$。
+
+(a)\  最坏情况复杂度
+
+对 $Pal1$，算法先计算 $Y=rev(S)$，再调用 $equal(S,Y)$。由于本题只计比较操作，$rev$ 不产生任何代价，因此总代价完全由 $equal(S,rev(S))$ 中的 $eq$ 次数决定。
+
+当 $S$ 是回文串时，$S$ 与 $rev(S)$ 完全相同，$equal$ 必须逐个比较对应位置，直到两个串都变为空为止。长度为 $N$ 的两个相等字符串需要恰好比较 $N$ 次，因此
+\[
+T_{Pal1}(N)\le N.
+\]
+并且该上界可取到，所以 $Pal1$ 的最坏情况为
+\[
+T_{Pal1}(N)=\Theta(N).
+\]
+
+对 $Pal4$，每次循环只做一次 $eq$ 比较。若当前首尾字符相等，则同时删去首尾两个字符，所以串长减少 $2$；若不相等，则本轮比较后立刻令 $E=false$，循环结束。因此循环次数至多为
+\[
+\left\lceil \frac N2 \right\rceil.
+\]
+于是
+\[
+T_{Pal4}(N)\le \left\lceil \frac N2 \right\rceil,
+\]
+并且当输入是回文串时该上界可取到，所以
+\[
+T_{Pal4}(N)=\Theta(N).
+\]
+
+因此两者最坏情况都是线性时间，但 $Pal4$ 的最坏比较次数更少：至多为 $\lceil N/2\rceil$，而 $Pal1$ 最多为 $N$。
+
+(b)\  一个好的下界
+
+该问题有一个自然的下界
+\[
+\Omega\!\left(\left\lfloor \frac N2 \right\rfloor\right).
+\]
+
+理由如下。一个长度为 $N$ 的串是否为回文，取决于所有对称位置是否都相等，即必须满足
+\[
+s_i=s_{N+1-i},\qquad i=1,2,\dots,\left\lfloor \frac N2 \right\rfloor.
+\]
+一共存在 $\lfloor N/2\rfloor$ 对对称位置。若某算法在某些输入上少于 $\lfloor N/2\rfloor$ 次比较就试图作出正确判定，则至少有一对对称位置从未被区分。设这一对为第 $j$ 对位置。
+
+此时可构造两个长度同为 $N$ 的字符串，它们在算法已比较到的所有位置上表现完全相同，但在第 $j$ 对对称位置上，一个取相同符号，另一个取不同符号。这样其中一个是回文串，另一个不是回文串，而算法无法根据少于 $\lfloor N/2\rfloor$ 次比较把它们区分开来，因而不可能保证总是正确。
+
+故任一正确算法在最坏情况下都至少需要
+\[
+\left\lfloor \frac N2 \right\rfloor
+\]
+次比较，所以该问题的一个好下界是
+\[
+\Omega(N).
+\]
+
+(c)\  平均情况分析
+
+现在假设对每个 $N$，所有长度为 $N$ 的二进制串都等概率出现。由于字符独立且只可能为 $a,b$，任意一对对称字符相等的概率都是
+\[
+\Pr[s_i=s_{N+1-i}] = \frac12.
+\]
+
+先分析 $Pal4$。
+
+设 $N=2m$ 为偶数。算法依次比较第 $1$ 对、第 $2$ 对，直到第一次失配，或者前 $m$ 对全部匹配。记比较次数为 $C_{2m}$。则对任意 $j=1,2,\dots,m-1$，
+\[
+\Pr(C_{2m}= j)=\left(\frac12\right)^{j-1},
+\]
+因为要进行第 $j$ 次比较，前 $j-1$ 对都必须匹配。
+
+由期望的求和公式，
+\[
+\mathbb E[C_{2m}]
+=m\left(\frac12\right)^{m-2}+\sum_{j=1}^{m-1} j\Pr(C_{2m}= j)
+=m\left(\frac12\right)^{m-2}+\sum_{j=1}^{m-1} j\left(\frac12\right)^{j-1}
+=4\left(1-2^{-m}\right)
+<4.
+\]
+
+再设 $N=2m+1$ 为奇数。此时若前 $m$ 对对称字符都匹配，则还会对中间那个字符与自身比较一次，所以比较次数记为 $C_{2m+1}$，满足
+\[
+\Pr(C_{2m+1}= j)=\left(\frac12\right)^{j-1},
+\qquad j=1,2,\dots,m.
+\]
+因此
+\[
+\mathbb E[C_{2m+1}]
+=(m+1)\left(\frac12\right)^{m-1}+\sum_{j=1}^{m} j\Pr(C_{2m+1}= j)
+=(m+1)\left(\frac12\right)^{m-1}+\sum_{j=1}^{m} j\left(\frac12\right)^{j-1}
+=4\left(1-2^{-m-1}\right)
+<4.
+\]
+
+所以 $Pal4$ 的平均比较次数有常数上界，故其平均时间复杂度为
+\[
+\Theta(1).
+\]
+
+接着分析 $Pal1$。
+
+由于本题只计比较操作，$rev(S)$ 不计成本，所以 $Pal1$ 的代价完全等于 $equal(S,rev(S))$ 所做的比较次数。比较 $S$ 与 $rev(S)$ 时，实际上依次检查的正是
+\[
+(s_N,s_1),\ (s_{N-1},s_2),\ \dots
+\]
+这些对称位置。也就是说一般情况下，$Pal1$ 在比较次数上的停止规律与 $Pal4$ 完全相同：一旦某对对称字符失配就停止；但在回文串全部匹配时，则偶数长度需比较 $2m$ 次，奇数长度需比较 $2m+1$ 次。
+
+因此 $Pal1$ 的平均比较次数与 $Pal4$ 相同。于是：
+
+当 $N=2m$ 时，
+\[
+\mathbb E[C_{2m}]
+=2m\left(\frac12\right)^{m-2}+\sum_{j=1}^{m-1} j\Pr(C_{2m}= j)
+=2m\left(\frac12\right)^{m-2}+\sum_{j=1}^{m-1} j\left(\frac12\right)^{j-1}
+=4\left(1+(m-1)2^{-m}\right)
+\geq4.
+\]
+当 $N=2m+1$ 时，
+\[
+\mathbb E[T_{Pal1}(2m+1)]
+=4+(2m-1)2^{-m}
+\geq 4.
+\]
+
+所以
+\[
+\mathbb E[T_{Pal1}(N)]=\Theta(1),\qquad
+\mathbb E[T_{Pal4}(N)]=\Theta(1).
+\]
+
+结论是：若只把 $eq$ 计入代价，则 $Pal1$ 与 $Pal4$ 在平均情况下都是常数时间,但是Pal4的常数要小于Pal1；在最坏情况下二者都是线性时间，但 $Pal4$ 的最坏比较次数更小。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[DH 6.16]
+\end{problem}
+
+\begin{solution}
+
+（a）“下界”所指的时间复杂度，指的是没有算法能用更短的时间保证对于所有合法输入均输出正确结果。而平均时间复杂度指的是对于所有可能的输入，平均所花费的时间。在这个例子中，最差情况“回文串”在N较大的时候属于一个极小概率的输入，但是需要花费大量的时间来进行验证，所以抬高了下界，但是对平均时间影响较少
+\bigskip
+
+（b）对于较大且多样的字符串集合，Pal4算法的表现相对较好，因为其平均情况复杂度低于下界，可能在大多数情况下能够快速检测回文串。而对于小字符串集合，虽然算法的平均情况表现可能仍然较好，但因为输入数量较少，任何潜在的最坏情况影响会更加明显。理论上，针对较小输入的性能可能会更不稳定，尤其是在碰到特定模式的输入时（如OJ）
+\bigskip
+
+（C）如果Pal4的最坏情况复杂度显著高于下界，这意味着在极端情况下，算法的性能可能会大幅下降，特别是在处理某些特定类型的输入字符串时。对于较大字符串集合，虽然平均情况可能仍然表现良好，但最坏情况的高复杂度可能会导致在某些边界条件下的性能问题。对于小字符串集合，最坏情况的复杂度会更有可能影响到实际性能，这可能导致在某些实例中Pal4的效率远低于预期，从而影响其整体的实用性。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+\end{document}

@@ -1,0 +1,213 @@
+% 2-8-sorting-selection.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第8讲: 选择}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年4月9日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 9.1-1]
+\end{problem}
+
+\begin{solution}
+先用锦标赛法找最小值，需要 \(n-1\) 次比较。
+
+在这个过程中，只有直接输给最小值的元素，才可能是第二小值。
+
+最小值在锦标赛中最多比较
+\[
+\lceil \log_2 n\rceil
+\]
+次，所以直接输给它的元素最多有
+\[
+\lceil \log_2 n\rceil
+\]
+个。
+
+再从这些元素中找最小者，需要
+\[
+\lceil \log_2 n\rceil-1
+\]
+次比较。
+
+所以总比较次数为
+\[
+(n-1)+(\lceil \log_2 n\rceil-1)
+=
+n+\lceil \log_2 n\rceil-2.
+\]
+
+因此，找出最小值和第二小值最多需要
+\[
+\boxed{n+\lceil \log_2 n\rceil-2}
+\]
+次比较。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 9.2-3]
+\end{problem}
+
+\begin{solution}
+\textbf{解：}
+
+循环版本算法如下：
+
+\[
+\text{while } p<r
+\]
+
+\begin{enumerate}
+    \item 令 \(q=\mathrm{RANDOMIZED\mbox{-}PARTITION}(A,p,r)\)；
+    \item 令 \(k=q-p+1\) //表示主元在当前区间中是第 \(k\) 小；
+    \item 若 \(i=k\)，返回 \(A[q]\)；
+    \item 若 \(i<k\)，令 \(r=q-1\)；
+    \item 若 \(i>k\)，令 \(p=q+1,\ i=i-k\)。
+\end{enumerate}
+
+当 \(p=r\) 时，返回 \(A[p]\)。
+
+因此，\texttt{RANDOMIZED-SELECT} 的循环版本为上面的伪代码。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 9.3-7]
+\end{problem}
+
+\begin{solution}
+
+\textbf{解：}
+
+先用 \(\mathrm{SELECT}\) 找出集合 \(S\) 的中位数 \(m\)。
+
+再对每个元素 \(x\in S\)，计算
+\[
+d(x)=|x-m|.
+\]
+
+然后对所有距离 \(d(x)\) 再用一次 \(\mathrm{SELECT}\)，找出第 \(k\) 小的距离，记为 \(\delta\)。
+
+最后输出所有满足
+\[
+|x-m|<\delta
+\]
+的元素；如果数量不足 \(k\) 个，再从满足
+\[
+|x-m|=\delta
+\]
+的元素中任取若干个补足到 \(k\) 个。
+
+这样得到的就是最接近中位数的 \(k\) 个元素。
+
+时间复杂度分析如下：
+
+找中位数需要 \(O(n)\) 时间，计算所有距离需要 \(O(n)\) 时间，找第 \(k\) 小距离需要 \(O(n)\) 时间，最后扫描并输出结果也只需 \(O(n)\) 时间。
+
+因此，该算法的总时间复杂度为
+\[
+O(n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 9-2]
+\end{problem}
+
+\begin{solution}
+
+\textbf{(a)} 若对所有 \(i\) 都有
+\[
+w_i=\frac1n,
+\]
+则普通中位数就是带权中位数。
+
+设普通中位数为 \(x_m\)，其中
+\[
+m=\left\lceil \frac n2\right\rceil.
+\]
+则
+\[
+\sum_{x_i<x_m} w_i=\frac{m-1}{n}<\frac12,
+\qquad
+\sum_{x_i>x_m} w_i=\frac{n-m}{n}\le\frac12.
+\]
+故 \(x_m\) 满足带权中位数的定义，所以普通中位数就是带权中位数。
+
+\textbf{(b)} 先排序，再顺次累加权重。
+
+先将元素排序为
+\[
+x_1<x_2<\cdots<x_n.
+\]
+再计算前缀和
+\[
+s_j=\sum_{i=1}^j w_i.
+\]
+找到最小的 \(k\)，使得
+\[
+s_k\ge \frac12.
+\]
+则 \(x_k\) 就是带权中位数。
+
+因为
+\[
+\sum_{x_i<x_k} w_i=s_{k-1}<\frac12,
+\qquad
+\sum_{x_i>x_k} w_i=1-s_k\le\frac12.
+\]
+
+排序需要 \(O(n\lg n)\)，扫描需要 \(O(n)\)，故总时间复杂度为
+\[
+O(n\lg n).
+\]
+
+\textbf{(c)} 可用第 9.3 节的 \(\mathrm{SELECT}\) 在线性时间内求带权中位数。
+
+先用 \(\mathrm{SELECT}\) 找当前元素的普通中位数 \(x\)，再按 \(x\) 划分为左、右两部分，计算左边权重和 \(w(L)\) 与右边权重和 \(w(R)\)。
+
+\begin{itemize}
+    \item 若
+    \[
+    w(L)<\frac12,\qquad w(R)\le\frac12,
+    \]
+    则 \(x\) 就是带权中位数；
+    \item 若
+    \[
+    w(L)\ge\frac12,
+    \]
+    则带权中位数一定在左半部分；
+    \item 若
+    \[
+    w(R)>\frac12,
+    \]
+    则带权中位数一定在右半部分。
+\end{itemize}
+
+每一步都只需一次 \(\mathrm{SELECT}\) 和一次线性划分与求和，因此代价为 \(O(n)\)，且每次只递归到一个规模至多为原来一半的子问题，故满足
+\[
+T(n)=T(n/2)+O(n).
+\]
+所以
+\[
+T(n)=O(n).
+\]
+
+因此，带权中位数可以在最坏情况 \(\Theta(n)\) 时间内求出。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+\end{document}

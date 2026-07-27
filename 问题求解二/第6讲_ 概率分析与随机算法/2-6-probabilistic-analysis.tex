@@ -1,0 +1,426 @@
+% 2-6-probabilistic-analysis.tex
+
+\documentclass[a4paper, justified]{tufte-handout}
+\input{hw-preamble} % feel free to modify this file
+\title{第6讲: 概率分析与随机算法}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年3月26日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 5.6-4]
+\end{problem}
+\begin{solution}
+设游戏的期望收益为 \(E\)。由于四种牌 \(A,J,Q,K\) 各有 \(4\) 张，所以每次抽到它们的概率都为 \(\frac14\)。
+
+若抽到 \(A\)，可得 \(1\) 美元，并重新开始，因此对应收益为 \(1+E\)；  
+若抽到 \(J\)，收益为 \(2\)；  
+若抽到 \(Q\)，收益为 \(3\)；  
+若抽到 \(K\)，收益为 \(4\)。
+
+于是有
+\[
+E=\frac14(1+E)+\frac14\cdot2+\frac14\cdot3+\frac14\cdot4.
+\]
+解得
+\[
+E=\frac{10}{3}.
+\]
+
+因此，一个理性的人最多愿意支付
+\[
+\frac{10}{3}\text{ dollars}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 5.6-8]
+\end{problem}
+
+\begin{solution}
+设随机变量 \(X\) 取值为 \(x_1,\dots,x_k\)，且 \(F_1,\dots,F_n\) 构成样本空间 \(S\) 的一个划分。
+
+由期望定义，
+\[
+E(X)=\sum_{i=1}^k x_i P(X=x_i).
+\]
+
+对事件 \(F_j\) 分解概率，
+\[
+P(X=x_i)=\sum_{j=1}^n P(X=x_i\cap F_j)
+=\sum_{j=1}^n P(X=x_i\mid F_j)P(F_j).
+\]
+
+代入上式，
+\[
+E(X)=\sum_{i=1}^k x_i \sum_{j=1}^n P(X=x_i\mid F_j)P(F_j).
+\]
+
+交换求和次序，
+\[
+E(X)=\sum_{j=1}^n \left(\sum_{i=1}^k x_i P(X=x_i\mid F_j)\right) P(F_j).
+\]
+
+由条件期望定义，
+\[
+\sum_{i=1}^k x_i P(X=x_i\mid F_j)=E(X\mid F_j),
+\]
+
+因此
+\[
+E(X)=\sum_{j=1}^n E(X\mid F_j)P(F_j).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 5.7-2]
+\end{problem}
+\begin{solution}
+对每一题，学生答对的概率为 \(0.6\)，答错的概率为 \(0.4\)，且 \(X_i\in\{0,1\}\)。
+
+因此
+\[
+E(X_i)=0\cdot 0.4+1\cdot 0.6=0.6.
+\]
+
+又因为 \(X_i\) 为 0-1 变量，
+\[
+\mathrm{V}(X_i)=E(X_i^2)-[E(X_i)]^2=0.6-0.6^2=0.24.
+\]
+
+由于各题相互独立，
+\[
+\mathrm{V}(X)=\mathrm{V}\Big(\sum_{i=1}^5 X_i\Big)=\sum_{i=1}^5 \mathrm{V}(X_i)=5\times 0.24=1.2.
+\]
+
+因此
+\[
+\sum_{i=1}^5 \mathrm{V}(X_i)=\mathrm{V}(X).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 5.7-12]
+\end{problem}
+
+\begin{solution}
+设试题数量为 \(n\)，每题答对概率为 \(p=0.8\)，则总正确题数 \(X\sim \mathrm{B}(n,0.8)\)。
+
+用正态近似，
+\[
+E(X)=0.8n,\qquad \sigma=\sqrt{0.8\cdot 0.2\cdot n}=0.4\sqrt{n}.
+\]
+
+成绩在 \(75\%\sim 85\%\) 即
+\[
+0.75n \le X \le 0.85n.
+\]
+
+区间中心为 \(0.8n\)，半宽为
+\[
+0.05n.
+\]
+
+按题意取“\(95\%\) 对应约 \(2\sigma\)”：
+\[
+0.05n=2\sigma=2\cdot 0.4\sqrt{n}=0.8\sqrt{n}.
+\]
+
+解得
+\[
+0.05n=0.8\sqrt{n}
+\Rightarrow n=16\sqrt{n}
+\Rightarrow \sqrt{n}=16
+\Rightarrow n=256.
+\]
+
+因此所需题目数量为
+\[
+\boxed{256}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 5.2-4]
+\end{problem}
+
+\begin{solution}
+设事件 \(E_i\) 表示第 \(i\) 位顾客拿到自己的帽子，定义指示器随机变量
+\[
+I_i=
+\begin{cases}
+1,& E_i \text{ 发生},\\
+0,& E_i \text{ 不发生}.
+\end{cases}
+\]
+则拿到自己帽子的顾客总数为
+\[
+X=\sum_{i=1}^n I_i.
+\]
+
+由期望的线性性，
+\[
+E(X)=\sum_{i=1}^n E(I_i)=\sum_{i=1}^n P(E_i).
+\]
+
+由于帽子是随机排列归还的，对第 \(i\) 位顾客而言，他的帽子在 \(n\) 顶帽子中等可能地落在任意一个位置上，因此
+\[
+P(E_i)=\frac{1}{n}.
+\]
+
+所以
+\[
+E(X)=\sum_{i=1}^n \frac{1}{n}=1.
+\]
+
+因此，拿到自己帽子的顾客人数的期望是
+\[
+\boxed{1}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 5.2-5]
+\end{problem}
+
+\begin{solution}
+设
+\[
+I_i=\text{第 }i\text{ 个位置上的数作为逆序对右端点时所形成的逆序对个数}.
+\]
+则逆序对总数
+\[
+X=\sum_{i=1}^n I_i.
+\]
+
+对固定的 \(i\)，在它左边一共有 \(i-1\) 个数。由于 \(A\) 是 \(\{1,2,\dots,n\}\) 的均匀随机排列，\(A[i]\) 在前 \(i\) 个数中的相对大小是等可能的，所以左边比 \(A[i]\) 大的数的期望个数为
+\[
+E(I_i)=\frac{i-1}{2}.
+\]
+
+因此由期望的线性性，
+\[
+E(X)=\sum_{i=1}^n E(I_i)=\sum_{i=1}^n \frac{i-1}{2}
+=\frac12\sum_{i=1}^n (i-1).
+\]
+
+而
+\[
+\sum_{i=1}^n (i-1)=0+1+\cdots +(n-1)=\frac{n(n-1)}{2},
+\]
+所以
+\[
+E(X)=\frac12\cdot \frac{n(n-1)}{2}
+=\frac{n(n-1)}{4}.
+\]
+
+故逆序对数目的期望为
+\[
+\boxed{\frac{n(n-1)}{4}}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 5.3-3]
+\end{problem}
+
+\begin{solution}
+这段代码不会产生均匀随机排列。
+
+因为算法一共进行 \(n\) 轮交换，而第 \(i\) 轮都有 \(n\) 种选择，所以一共对应$n^n$种等可能的随机选择序列。每一种选择序列出现的概率都是$\frac1{n^n}$
+
+如果该算法产生的是均匀随机排列，那么每个排列都应当由同样多的选择序列产生。由于一共有$n!$个不同排列，因此每个排列对应的选择序列数必须是$\frac{n^n}{n!}$
+
+但当 \(n\ge 3\) 时，$\frac{n^n}{n!}$
+不是整数。事实上，设 \(p\le n\) 是一个素数。由 Bertrand 定理，存在素数
+\[
+\frac n2 < p \le n.
+\]
+于是 \(p\) 在 \(n!\) 的分解中恰好出现一次，但 \(p\nmid n\)，所以 \(p\nmid n^n\)。因此 \(n!\nmid n^n\)，从而
+\[
+\frac{n^n}{n!}
+\]
+不可能是整数，矛盾。
+
+所以当 \(n\ge 3\) 时，该算法不可能产生均匀随机排列。
+
+再看小情形：
+
+当 \(n=1\) 时，只有一个排列，显然是均匀的。
+
+当 \(n=2\) 时，数组为 \((a_1,a_2)\)。算法共有 \(2^2=4\) 个等可能的随机选择序列：
+\[
+(1,1),(1,2),(2,1),(2,2).
+\]
+逐一检查可得：
+
+\[
+(1,1)\to (a_1,a_2),
+\qquad
+(1,2)\to (a_2,a_1),
+\qquad
+(2,1)\to (a_2,a_1),
+\qquad
+(2,2)\to (a_1,a_2).
+\]
+
+因此两个排列各出现 \(2\) 次，概率都为
+\[
+\frac12,
+\]
+所以 \(n=2\) 时它确实产生均匀随机排列。
+
+综上，该算法只在 \(n=1\) 或 \(n=2\) 时是均匀随机的；当 \(n\ge 3\) 时不是均匀随机排列。
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 5.3-4]
+\end{problem}
+
+\begin{solution}
+该算法的本质是对数组进行一次循环右移。
+
+因为只生成一个随机数 \(offset\in\{1,\dots,n\}\)，随后对所有元素统一执行
+\[
+B[i+offset]\ (\text{模 } n)=A[i],
+\]
+所以整个排列只是将原数组循环右移 \(offset\) 位。
+
+因此该算法一共只能产生n种不同的排列（对应不同的 \(offset\)），而所有排列一共有n!种。
+
+当 \(n\ge 3\) 时，
+\[
+n < n!,
+\]
+因此不可能覆盖所有排列，更不可能是均匀随机排列。
+
+进一步，对固定的 \(A[i]\) 和位置 \(j\)，只有当
+\[
+offset \equiv j-i \pmod{n}
+\]
+时，\(A[i]\) 才会被放到 \(B[j]\)。而这样的 \(offset\) 至多只有一个。
+
+由于 \(offset\) 在 \(\{1,\dots,n\}\) 上均匀取值，
+\[
+P(A[i]\text{ 出现在 }B[j])=
+\begin{cases}
+\frac{1}{n}, & \text{若存在满足条件的 }offset,\\
+0, & \text{否则}.
+\end{cases}
+\]
+
+因此并非所有位置对所有元素都是等概率的（有的位置概率为 \(0\)），说明该算法不可能是均匀随机排列。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 5-2 ($e, f, g$)]
+\end{problem}
+
+\begin{solution}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[The Coin Problem (Provided by Pei)]
+  Suppose you have a fair coin. 
+  What is the expected number of tosses to get 3 Heads in a row (连续三次正面朝上)?
+  What about $n$ Heads in a row?
+\end{problem}
+
+\begin{solution}
+设 \(E(n)\) 表示第一次出现连续 \(n\) 次正面所需抛掷次数的期望。
+
+先看边界情形。  
+当 \(n=1\) 时，就是第一次出现正面所需次数，故
+\[
+E(1)=\frac{1}{1/2}=2.
+\]
+
+现在建立递推关系。考虑“已经第一次出现了连续 \(n-1\) 次正面”这一时刻。到达这个时刻，期望上已经抛了 \(E(n-1)\) 次。
+
+接下来再抛一次：
+
+- 以概率 \(\frac12\) 抛出正面，则立刻得到连续 \(n\) 次正面；
+- 以概率 \(\frac12\) 抛出反面，则连续正面被打断，除了这一次抛掷外，还需要再经过期望 \(E(n)\) 次才能达到目标。
+
+因此有
+\[
+E(n)=E(n-1)+1+\frac12 E(n).
+\]
+
+移项得
+\[
+\frac12 E(n)=E(n-1)+1,
+\]
+所以
+\[
+E(n)=2E(n-1)+2.
+\]
+
+下面解这个递推。令
+\[
+F(n)=E(n)+2,
+\]
+则
+\[
+F(n)=2F(n-1).
+\]
+又因为
+\[
+F(1)=E(1)+2=4,
+\]
+所以
+\[
+F(n)=2^{n-1}\cdot 4=2^{n+1}.
+\]
+于是
+\[
+E(n)=F(n)-2=2^{n+1}-2.
+\]
+
+因此通项公式为
+\[
+\boxed{E(n)=2^{n+1}-2}.
+\]
+
+特别地，连续 \(3\) 次正面的期望抛掷次数为
+\[
+E(3)=2^4-2=14.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+% 如果需要反馈你可以使用：
+%\beginfb 
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+\end{document}

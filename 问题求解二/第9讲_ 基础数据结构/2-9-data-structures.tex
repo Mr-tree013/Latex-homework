@@ -1,0 +1,473 @@
+% 2-10-data-structures.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第9讲: 基础数据结构}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年4月16日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.1-4]
+\end{problem}
+
+\begin{solution}
+\textbf{分析：}
+
+
+当 $Q.head = Q.tail$ 时，队列为空，因此在执行 \textsc{Dequeue} 之前若满足该条件，
+则发生下溢。
+
+另一方面，若
+\[
+Q.head = Q.tail + 1
+\]
+或者在环绕情况下
+\[
+Q.tail = Q.length \text{ and } Q.head = 1,
+\]
+则执行 \textsc{Enqueue} 会发生上溢。
+
+因此可以在原来的 \textsc{Enqueue} 和 \textsc{Dequeue} 中加入错误检查：
+
+\[
+\begin{array}{l}
+\mathrm{Enqueue}(Q,x)\\
+\quad \textbf{if } Q.head == Q.tail + 1 \textbf{ or } (Q.head == 1 \textbf{ and } Q.tail == Q.length)\\
+\quad\quad \textbf{error } ``overflow"\\
+\quad Q[Q.tail] = x\\
+\quad \textbf{if } Q.tail == Q.length\\
+\quad\quad Q.tail = 1\\
+\quad \textbf{else } Q.tail = Q.tail + 1
+\end{array}
+\]
+\[
+\begin{array}{l}
+\mathrm{Dequeue}(Q)\\
+\quad \textbf{if } Q.head == Q.tail\\
+\quad\quad \textbf{error } ``underflow"\\
+\quad x = Q[Q.head]\\
+\quad \textbf{if } Q.head == Q.length\\
+\quad\quad Q.head = 1\\
+\quad \textbf{else } Q.head = Q.head + 1\\
+\quad \textbf{return } x
+\end{array}
+\]
+
+两个过程只增加了常数次判断，因此运行时间仍然都是 $O(1)$。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.1-6]
+\end{problem}
+
+\begin{solution}
+使用两个栈 $A$ 和 $B$ 来实现一个队列。栈 $A$ 用于处理入队操作，栈 $B$ 用于处理出队操作。
+
+入队时，直接将新元素压入栈 $A$：
+
+\[
+\begin{array}{l}
+\mathrm{ENQUEUE}(Q,x)\\
+\quad \mathrm{PUSH}(A,x)
+\end{array}
+\]
+
+出队时，若栈 $B$ 非空，则直接从栈 $B$ 中弹出元素。若栈 $B$ 为空，则先将栈 $A$ 中的所有元素依次弹出并压入栈 $B$，然后再从栈 $B$ 中弹出元素。若两个栈都为空，则队列为空，发生下溢。
+
+\[
+\begin{array}{l}
+\mathrm{DEQUEUE}(Q)\\
+\quad \textbf{if } \mathrm{STACK\mbox{-}EMPTY}(B)\\
+\quad\quad \textbf{if } \mathrm{STACK\mbox{-}EMPTY}(A)\\
+\quad\quad\quad \textbf{error } ``underflow"\\
+\quad\quad \textbf{while not } \mathrm{STACK\mbox{-}EMPTY}(A)\\
+\quad\quad\quad x = \mathrm{POP}(A)\\
+\quad\quad\quad \mathrm{PUSH}(B,x)\\
+\quad \textbf{return } \mathrm{POP}(B)
+\end{array}
+\]
+
+运行时间分析如下。$\mathrm{ENQUEUE}$ 只执行一次栈的压入操作，因此最坏情况运行时间为 $O(1)$。$\mathrm{DEQUEUE}$ 在栈 $B$ 非空时只执行一次弹出操作，运行时间为 $O(1)$；当栈 $B$ 为空时，可能需要将栈 $A$ 中的所有元素移动到栈 $B$ 中，若此时共有 $n$ 个元素，则最坏情况运行时间为 $O(n)$。
+
+不过，从摊还分析的角度看，每个元素至多被压入栈 $A$ 一次、从栈 $A$ 弹出一次、压入栈 $B$ 一次、从栈 $B$ 弹出一次。因此，对任意一系列队列操作，总时间为 $O(m)$，其中 $m$ 为操作次数。所以每次队列操作的摊还运行时间为 $O(1)$。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.3-4]
+\end{problem}
+
+\begin{solution}
+设当前链表中共有 $m$ 个元素，并且这些元素始终存放在数组下标
+$1,2,\ldots,m$ 中。自由位置存放在 $m+1,m+2,\ldots,n$ 中。我们用变量
+$free$ 表示下一个可分配的位置。由于使用数组的栈实现自由空间，所以可以令
+\[
+free=m+1.
+\]
+当 $free=n+1$ 时，说明没有空闲位置。
+
+分配对象时，只需要分配下标 $free$ 处的对象，并令 $free$ 加 $1$：
+
+\[
+\begin{array}{l}
+\mathrm{ALLOCATE\mbox{-}OBJECT}()\\
+\quad \textbf{if } free > n\\
+\quad\quad \textbf{error } ``out\ of\ space"\\
+\quad x = free\\
+\quad free = free + 1\\
+\quad \textbf{return } x
+\end{array}
+\]
+
+释放对象时，设要释放的对象为 $x$。如果 $x$ 正好是最后一个已用位置
+$free-1$，则只需要令 $free$ 减 $1$。否则，为了保持紧凑性，需要把最后一个已用对象
+$y=free-1$ 移动到位置 $x$，并修改链表中与 $y$ 相邻的对象的指针，使它们改为指向 $x$。
+
+\[
+\begin{array}{l}
+\mathrm{FREE\mbox{-}OBJECT}(L,x)\\
+\quad y = free - 1\\
+\quad \textbf{if } x \neq y\\
+\quad\quad key[x] = key[y]\\
+\quad\quad next[x] = next[y]\\
+\quad\quad prev[x] = prev[y]\\
+\quad\quad \textbf{if } prev[x] \neq \mathrm{NIL}\\
+\quad\quad\quad next[prev[x]] = x\\
+\quad\quad \textbf{else } L.head = x\\
+\quad\quad \textbf{if } next[x] \neq \mathrm{NIL}\\
+\quad\quad\quad prev[next[x]] = x\\
+\quad free = free - 1
+\end{array}
+\]
+
+对于 $\mathrm{FREE\mbox{-}OBJECT}$，若释放的是最后一个已用位置，则直接缩小已用区域即可。
+若释放的位置 $x$ 位于数组中间，则释放后会产生空洞。此时将最后一个已用对象 $y=free-1$
+复制到 $x$，并把原来指向 $y$ 的前驱和后继指针改为指向 $x$。由于题目假设除链表本身的指针外，
+没有其他指针指向链表元素，所以这种移动不会破坏外部引用。最后令 $free$ 减 $1$，于是已用对象
+仍然恰好占据数组的前若干个位置。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.3-5]
+\end{problem}
+
+\begin{solution}
+从链表 $L$ 的头结点开始遍历。设当前正在处理的是链表中的第 $i$ 个结点，
+其当前下标为 $x$。若 $x=i$，则该结点已经在正确的位置上，不需要移动。
+若 $x\neq i$，则交换数组位置 $x$ 和 $i$ 中的两个对象，并修正链表 $L$
+和自由表 $F$ 中所有指向这两个位置的指针。
+
+这里的交换不是只交换关键字，而是同时交换
+$key$、$prev$ 和 $next$ 三个数组项。交换后，还要把原来指向 $x$ 的指针改为
+指向 $i$，把原来指向 $i$ 的指针改为指向 $x$。由于 $L$ 和 $F$ 都是双向链表，
+每次交换最多只涉及两个对象各自的前驱和后继，因此只需要常数次修改。
+
+\[
+\begin{array}{l}
+\mathrm{COMPACTIFY\mbox{-}LIST}(L,F)\\
+\quad x = L.head\\
+\quad \textbf{for } i = 1 \textbf{ to } n\\
+\quad\quad \textbf{if } x \neq i\\
+\quad\quad\quad \mathrm{EXCHANGE\mbox{-}OBJECTS}(L,F,x,i)\\
+\quad\quad\quad x = i\\
+\quad\quad x = next[x]
+\end{array}
+\]
+
+其中 $\mathrm{EXCHANGE\mbox{-}OBJECTS}(L,F,x,i)$ 的作用如下：
+
+\[
+\begin{array}{l}
+\mathrm{EXCHANGE\mbox{-}OBJECTS}(L,F,x,i)\\
+\quad \text{exchange } key[x] \text{ and } key[i]\\
+\quad \text{exchange } next[x] \text{ and } next[i]\\
+\quad \text{exchange } prev[x] \text{ and } prev[i]\\
+\\
+\quad \text{replace every pointer to } x \text{ by a pointer to } i\\
+\quad \text{replace every pointer to } i \text{ by a pointer to } x\\
+\\
+\quad \textbf{if } L.head == x\\
+\quad\quad L.head = i\\
+\quad \textbf{else if } L.head == i\\
+\quad\quad L.head = x\\
+\\
+\quad \textbf{if } F.head == x\\
+\quad\quad F.head = i\\
+\quad \textbf{else if } F.head == i\\
+\quad\quad F.head = x
+\end{array}
+\]
+
+正确性证明如下。
+
+循环不变式为：在第 $i$ 次循环开始前，链表 $L$ 中的前 $i-1$ 个元素已经分别存放在
+数组位置 $1,2,\ldots,i-1$ 中，并且链表 $L$ 和自由表 $F$ 的结构都是正确的。
+
+初始时，$i=1$，还没有任何元素被放置，因此循环不变式显然成立。
+
+在第 $i$ 次循环中，设当前链表结点为 $x$。若 $x=i$，则第 $i$ 个元素已经在位置 $i$，
+不需要操作。若 $x\neq i$，则交换位置 $x$ 和位置 $i$ 的对象。交换后，原来位于 $x$
+的第 $i$ 个链表元素被移动到位置 $i$。同时，由于我们修正了 $L$ 和 $F$ 中所有相关的
+$prev$ 和 $next$ 指针，所以两个链表的结构仍然正确。因此，第 $i$ 次循环结束后，
+链表 $L$ 的前 $i$ 个元素已经分别位于数组位置 $1,2,\ldots,i$ 中，循环不变式继续成立。
+
+循环结束后，$i=n+1$，由循环不变式可知，链表 $L$ 的所有 $n$ 个元素都已经存放在
+数组位置 $1,2,\ldots,n$ 中。由于数组中每个对象不是在 $L$ 中，就是在自由表 $F$ 中，
+所以其余位置 $n+1,n+2,\ldots,m$ 中的对象必然都属于自由表 $F$。因此过程完成了
+所要求的紧凑化。
+
+运行时间方面，主循环执行 $n$ 次。每次循环中，$\mathrm{EXCHANGE\mbox{-}OBJECTS}$
+只修改常数个数组项和指针，因此每次迭代的时间为 $O(1)$。所以总运行时间为
+$\Theta(n)$。整个过程中只使用了固定数量的临时变量，因此额外空间为 $O(1)$。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.4-3]
+\end{problem}
+
+\begin{solution}
+若树为空，则直接结束。否则，先将根结点压入栈中。之后不断从栈中弹出一个结点，
+输出该结点的关键字，并将它的非空孩子压入栈中。为了得到先序遍历的输出顺序，
+即先输出根结点，再输出左子树，最后输出右子树，应当先压入右孩子，再压入左孩子。
+
+\[
+\begin{array}{l}
+\mathrm{PRINT\mbox{-}TREE}(T)\\
+\quad \textbf{if } T.root == \mathrm{NIL}\\
+\quad\quad \textbf{return}\\
+\quad \mathrm{PUSH}(S,T.root)\\
+\quad \textbf{while not } \mathrm{STACK\mbox{-}EMPTY}(S)\\
+\quad\quad x = \mathrm{POP}(S)\\
+\quad\quad \text{print } x.key\\
+\quad\quad \textbf{if } x.right \neq \mathrm{NIL}\\
+\quad\quad\quad \mathrm{PUSH}(S,x.right)\\
+\quad\quad \textbf{if } x.left \neq \mathrm{NIL}\\
+\quad\quad\quad \mathrm{PUSH}(S,x.left)
+\end{array}
+\]
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 10-3]
+\end{problem}
+
+\begin{solution}
+
+\textbf{(a)}
+原算法在每一次循环中，先尝试一次随机跳跃，然后若没有返回，则沿着链表执行一次
+$i=next[i]$。辅助算法则先执行 $t$ 次随机跳跃，然后再从当前结点开始顺序搜索。
+
+注意，原算法中每一次成功的随机跳跃都满足
+\[
+key[i] < key[j] \le k,
+\]
+因此不会跳过关键字 $k$。所以，不论这些跳跃发生在普通搜索过程中，还是集中发生在
+辅助算法前面的 \textbf{for} 循环中，最终都不会改变搜索结果。
+
+辅助算法的前 $t$ 次随机选择与原算法前 $t$ 次随机选择相同。因此，在执行完
+\textbf{for} 循环后，辅助算法的位置不会在原算法第 $t$ 次循环结束时的位置之后越过目标。
+之后辅助算法再执行普通的有序链表搜索，所以它必然返回与原算法相同的结果。
+
+另外，辅助算法的 \textbf{for} 循环执行 $t$ 次。如果在这 $t$ 次随机跳跃后还没有找到
+关键字 $k$，则它还要执行若干次 \textbf{while} 循环。因此，辅助算法中
+\textbf{for} 循环和 \textbf{while} 循环的迭代次数之和至少为 $t$。
+
+\textbf{(b)}
+
+辅助算法先执行 $t$ 次随机选择，每次只需要常数时间，因此第一部分时间为 $O(t)$。
+随后它执行普通链表搜索。普通搜索所需时间正比于当前位置到目标位置之间的距离，
+也就是 $X_t$。因此期望运行时间为
+\[
+O(t+E[X_t]).
+\]
+
+\textbf{(c)}
+
+设当前位置到目标位置之间原本有 $r$ 个候选结点。如果一次随机选择落在这 $r$ 个结点中，
+那么搜索位置就会至少前进到其中某一个结点，从而使剩余距离不超过相应的值。
+
+考虑 $X_t$ 至少为 $r$ 的概率。若经过 $t$ 次随机选择之后，剩余距离仍然至少为 $r$，
+则说明这 $t$ 次随机选择都没有落入距离目标最近的 $r$ 个有用位置中。每一次随机选择避开
+这 $r$ 个位置的概率为
+\[
+1-\frac{r}{n}.
+\]
+由于各次随机选择相互独立，所以
+\[
+\Pr\{X_t \ge r\} \le \left(1-\frac{r}{n}\right)^t.
+\]
+
+由非负整数随机变量的期望公式
+\[
+E[X_t]=\sum_{r\ge 1}\Pr\{X_t\ge r\},
+\]
+可得
+\[
+E[X_t]\le \sum_{r=1}^{n}\left(1-\frac{r}{n}\right)^t.
+\]
+
+\textbf{(d)}
+
+证明
+\[
+\sum_{r=0}^{n-1} r^t \le \frac{n^{t+1}}{t+1}.
+\]
+
+因为函数 $x^t$ 在 $x\ge 0$ 上单调递增，所以对每个整数 $r=0,1,\ldots,n-1$，有
+\[
+r^t \le \int_r^{r+1} x^t\,dx.
+\]
+于是
+\[
+\sum_{r=0}^{n-1} r^t
+\le
+\sum_{r=0}^{n-1}\int_r^{r+1} x^t\,dx
+=
+\int_0^n x^t\,dx
+=
+\frac{n^{t+1}}{t+1}.
+\]
+
+\textbf{(e)}
+
+由 (c) 得
+\[
+E[X_t]\le \sum_{r=1}^{n}\left(1-\frac{r}{n}\right)^t.
+\]
+令 $s=n-r$，则当 $r=1,2,\ldots,n$ 时，$s=n-1,n-2,\ldots,0$。因此
+\[
+E[X_t]
+\le
+\sum_{s=0}^{n-1}\left(\frac{s}{n}\right)^t
+=
+\frac{1}{n^t}\sum_{s=0}^{n-1}s^t.
+\]
+由 (d) 可得
+\[
+\sum_{s=0}^{n-1}s^t \le \frac{n^{t+1}}{t+1}.
+\]
+所以
+\[
+E[X_t]\le
+\frac{1}{n^t}\cdot \frac{n^{t+1}}{t+1}
+=
+\frac{n}{t+1}.
+\]
+
+\textbf{(f)}
+
+由 (b) 可知，辅助算法的期望运行时间为
+\[
+O(t+E[X_t]).
+\]
+再由 (e) 可知
+\[
+E[X_t]\le \frac{n}{t+1}=O\left(\frac{n}{t}\right).
+\]
+因此辅助算法的期望运行时间为
+\[
+O\left(t+\frac{n}{t}\right).
+\]
+
+\textbf{(g)}
+
+取
+\[
+t=\lfloor \sqrt n \rfloor.
+\]
+由 (f) 可知辅助算法的期望运行时间为
+\[
+O\left(t+\frac{n}{t}\right)
+=
+O\left(\sqrt n+\frac{n}{\sqrt n}\right)
+=
+O(\sqrt n).
+\]
+
+根据 (a)，如果原算法执行了 $t$ 次循环，则辅助算法在参数为 $t$ 时能够返回相同结果，
+并且辅助算法的迭代次数不少于 $t$。因此原算法的期望运行时间不超过相同量级的辅助算法
+分析结果。于是原算法的期望运行时间为
+\[
+O(\sqrt n).
+\]
+ 
+\textbf{(h)}
+
+需要假设所有关键字互不相同，是因为随机跳跃要求
+\[
+key[i] < key[j] \le k.
+\]
+这个严格不等式保证了每一次成功跳跃都会沿链表向前推进，并且不会停留在与当前结点
+关键字相同的位置上。
+
+如果链表中允许重复关键字，则可能出现大量结点具有相同关键字的情况。比如链表中有
+$\Theta(n)$ 个结点的关键字都相同，并且都小于目标关键字 $k$。当当前结点的关键字与随机
+选中的结点关键字相同的时候，条件
+\[
+key[i] < key[j]
+\]
+不成立，因此随机跳跃无法发生。这样算法只能沿着 $next$ 指针逐个前进，退化为普通链表
+搜索，运行时间为 $\Theta(n)$。
+
+因此，在存在重复关键字时，随机跳跃不一定能够降低渐近运行时间。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 10.1-7]
+\end{problem}
+
+\begin{solution}
+执行 $\mathrm{PUSH}$ 操作时，直接将新元素插入到 $Q_1$ 的队尾：
+
+\[
+\begin{array}{l}
+\mathrm{PUSH}(S,x)\\
+\quad \mathrm{ENQUEUE}(Q_1,x)
+\end{array}
+\]
+
+执行 $\mathrm{POP}$ 操作时，如果 $Q_1$ 为空，则栈为空，发生下溢。否则，将
+$Q_1$ 中除最后一个元素以外的所有元素依次移入 $Q_2$。由于队列是先进先出的，
+当 $Q_1$ 中只剩下一个元素时，该元素正是最后压入栈的元素，也就是栈顶元素。
+将它出队并返回，然后交换 $Q_1$ 和 $Q_2$ 的名字。
+
+\[
+\begin{array}{l}
+\mathrm{POP}(S)\\
+\quad \textbf{if } \mathrm{QUEUE\mbox{-}EMPTY}(Q_1)\\
+\quad\quad \textbf{error } ``underflow"\\
+\quad \textbf{while } \mathrm{SIZE}(Q_1) > 1\\
+\quad\quad x = \mathrm{DEQUEUE}(Q_1)\\
+\quad\quad \mathrm{ENQUEUE}(Q_2,x)\\
+\quad x = \mathrm{DEQUEUE}(Q_1)\\
+\quad \text{exchange } Q_1 \text{ and } Q_2\\
+\quad \textbf{return } x
+\end{array}
+\]
+
+\end{solution}
+
+\end{document}

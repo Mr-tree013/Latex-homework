@@ -1,0 +1,601 @@
+% 2-10-heapsort.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第10讲: 堆与堆排序}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年4月23日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.2-5]
+\end{problem}
+
+\begin{solution}
+
+\[
+\begin{array}{l}
+\mathrm{Max-Heapify}(A,i)\\
+\quad \textbf{while } \text{true}\\
+\quad\quad l = \mathrm{Left}(i)\\
+\quad\quad r = \mathrm{Right}(i)\\
+\quad\quad \textbf{if } l \le A.\textit{heap-size} \textbf{ and } A[l] > A[i]\\
+\quad\quad\quad largest = l\\
+\quad\quad \textbf{else } largest = i\\
+\quad\quad \textbf{if } r \le A.\textit{heap-size} \textbf{ and } A[r] > A[largest]\\
+\quad\quad\quad largest = r\\
+\quad\quad \textbf{if } largest = i\\
+\quad\quad\quad \textbf{break}\\
+\quad\quad \text{exchange } A[i] \text{ with } A[largest]\\
+\quad\quad i = largest
+\end{array}
+\]
+
+由于每次循环都会使元素沿着树下降一层，最多下降堆的高度 $O(\lg n)$ 层，
+所以该循环版本的运行时间仍然是 $O(\lg n)$。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.2-6]
+\end{problem}
+
+\begin{solution}
+设堆的高度为 $h=\lfloor \lg n \rfloor$。构造一个大小为 $n$ 的堆，使得
+根结点 $A[1]$ 是整个堆中的最小值，而根结点的左右子树都已经满足最大堆性质。
+
+取一条从根到某个叶结点的最长路径，其长度为 $h$。令这条路径上除根以外的结点的值依次满足
+\[
+A[v_1] > A[v_2] > \cdots > A[v_h] > A[1],
+\]
+并且在每个结点处，使路径上的孩子比另一个孩子更大。这样调用
+\[
+\mathrm{MAX\mbox{-}HEAPIFY}(A,1)
+\]
+时，$A[1]$ 会先与 $v_1$ 交换，然后继续与 $v_2$ 交换，依次向下，直到叶结点 $v_h$。
+
+因此，$\mathrm{MAX\mbox{-}HEAPIFY}$ 至少要经过从根到叶结点的一整条最长路径，
+递归调用或循环迭代次数至少为 $h$。由于
+\[
+h=\lfloor \lg n \rfloor,
+\]
+所以在最坏情况下，
+\[
+T(n)=\Omega(\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.3-3]
+\end{problem}
+
+\begin{solution}
+设堆用数组 $A[1..n]$ 表示。对于下标为 $i$ 的结点，它在向下第 $h$ 层的最左后代
+下标为 $2^h i$。因此，结点 $i$ 的高度至少为 $h$ 当且仅当
+\[
+2^h i \le n.
+\]
+所以，高度至少为 $h$ 的结点个数为
+\[
+\left\lfloor \frac{n}{2^h} \right\rfloor.
+\]
+
+同理，高度至少为 $h+1$ 的结点个数为
+\[
+\left\lfloor \frac{n}{2^{h+1}} \right\rfloor.
+\]
+
+因此，高度恰好为 $h$ 的结点个数为
+\[
+\left\lfloor \frac{n}{2^h} \right\rfloor
+-
+\left\lfloor \frac{n}{2^{h+1}} \right\rfloor.
+\]
+
+令
+\[
+x=\frac{n}{2^{h+1}},
+\]
+则上式变为
+\[
+\lfloor 2x \rfloor - \lfloor x \rfloor.
+\]
+设 \(x=m+\alpha\)，其中 \(m=\lfloor x \rfloor\)，\(0\le \alpha<1\)。则
+\[
+\lfloor 2x \rfloor - \lfloor x \rfloor
+=
+\lfloor 2m+2\alpha \rfloor - m
+=
+m+\lfloor 2\alpha \rfloor.
+\]
+由于 \(\lfloor 2\alpha \rfloor \le 1\)，所以
+\[
+m+\lfloor 2\alpha \rfloor \le m+1.
+\]
+而
+\[
+m+1 \le \left\lceil x \right\rceil
+\]
+在 \(\alpha>0\) 时成立；若 \(\alpha=0\)，则
+\[
+m+\lfloor 2\alpha \rfloor=m=\lceil x\rceil.
+\]
+因此总有
+\[
+\left\lfloor \frac{n}{2^h} \right\rfloor
+-
+\left\lfloor \frac{n}{2^{h+1}} \right\rfloor
+\le
+\left\lceil \frac{n}{2^{h+1}} \right\rceil.
+\]
+
+所以，包含 $n$ 个元素的堆中，至多有
+\[
+\left\lceil \frac{n}{2^{h+1}} \right\rceil
+\]
+个高度为 $h$ 的结点。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.4-2]
+\end{problem}
+
+\begin{solution}
+循环不变式为：在第 $2$--$5$ 行的 \(\mathbf{for}\) 循环每次迭代开始时，
+子数组 $A[1..i]$ 是一个最大堆，包含原数组中的 $i$ 个最小元素；
+子数组 $A[i+1..n]$ 包含原数组中的 $n-i$ 个最大元素，且已经排好序。
+
+\textbf{初始化：}
+第一次循环开始前，$i=n$。此时已经执行了
+\[
+\mathrm{BUILD\mbox{-}MAX\mbox{-}HEAP}(A),
+\]
+所以 $A[1..n]$ 是一个最大堆，并且包含原数组中的全部 $n$ 个元素。
+而 $A[n+1..n]$ 为空数组，显然已经排好序。因此循环不变式成立。
+
+\textbf{保持：}
+假设某次循环开始时循环不变式成立。由于 $A[1..i]$ 是最大堆，
+所以 $A[1]$ 是 $A[1..i]$ 中的最大元素，也就是原数组中第 $i$ 小的元素。
+交换 $A[1]$ 与 $A[i]$ 后，$A[i]$ 被放到正确位置。
+
+随后令
+\[
+A.\mathrm{heap\mbox{-}size}=A.\mathrm{heap\mbox{-}size}-1,
+\]
+即把 $A[i]$ 从堆中移除。此时 $A[1..i-1]$ 中可能只有根结点违反最大堆性质，
+调用
+\[
+\mathrm{MAX\mbox{-}HEAPIFY}(A,1)
+\]
+后，$A[1..i-1]$ 重新成为最大堆，并且包含原数组中的 $i-1$ 个最小元素。
+同时，$A[i..n]$ 包含原数组中的 $n-i+1$ 个最大元素，且已经排好序。
+因此下一次循环开始时循环不变式仍然成立。
+
+\textbf{终止：}
+循环终止时，$i=1$。根据循环不变式，$A[2..n]$ 已经包含原数组中的
+$n-1$ 个最大元素并排好序，而 $A[1]$ 是剩下的最小元素。
+因此整个数组
+\[
+A[1..n]
+\]
+已经按升序排列，故 \(\mathrm{HEAPSORT}\) 正确。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.4-4]
+\end{problem}
+
+\begin{solution}
+$\mathrm{HEAPSORT}$先调用$\mathrm{BUILD\mbox{-}MAX\mbox{-}HEAP}(A)$,
+其运行时间为 \(O(n)\)。之后在第 \(2\)--\(5\) 行的循环中，会调用$\mathrm{MAX\mbox{-}HEAPIFY}(A,1)$ \(n-1\)次。
+
+在最坏情况下，每次把堆顶元素与当前堆的最后一个元素交换后，
+新的根结点都可能沿着一条从根到叶结点的路径向下调整。
+因此，当当前堆的大小为 \(m\) 时，
+\(\mathrm{MAX\mbox{-}HEAPIFY}\)
+的最坏情况运行时间为\(\Omega(\lg m).\)
+
+在 \(\mathrm{HEAPSORT}\) 的循环过程中，当前堆的大小依次为
+\[
+n-1,n-2,\ldots,1.
+\]
+因此总运行时间在最坏情况下至少为
+\[
+\sum_{m=2}^{n} \Omega(\lg m).
+\]
+只考虑其中 \(m \ge \frac{n}{2}\) 的部分，有
+\[
+\sum_{m=\lceil n/2\rceil}^{n} \Omega(\lg m)
+\ge
+\sum_{m=\lceil n/2\rceil}^{n} \Omega(\lg (n/2)).
+\]
+由于
+\[
+\lg(n/2)=\lg n -1 = \Omega(\lg n),
+\]
+且这样的项有 \(\Omega(n)\) 个，所以
+\[
+\sum_{m=\lceil n/2\rceil}^{n} \Omega(\lg (n/2))
+=
+\Omega(n\lg n).
+\]
+
+因此，在最坏情况下，
+\[
+T(n)=\Omega(n\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.4-5]
+\end{problem}
+
+\begin{solution}
+考虑 \(\mathrm{HEAPSORT}\) 的排序阶段。虽然某一次
+\[
+\mathrm{MAX\mbox{-}HEAPIFY}(A,1)
+\]
+可能很快结束，但从整个排序阶段来看，仍然需要
+\(\Omega(n\lg n)\) 时间。
+
+对堆中的任意一个内部结点的位置 \(v\)，设它的左子堆大小为 \(L_v\)，右子堆大小为 \(R_v\)。
+在堆排序不断删除最大元素的过程中，节点\(v\)处是它之下的两个子堆的唯一“上升”通道。由于最后所有子堆元素都会从这个v处按顺序通过，所以v处每次都要对左右孩子进行比较。整个过程中，结点 \(v\) 处实际上要不断判断当前较大的元素
+来自左子堆还是右子堆。由于所有元素互异，每次判断都需要通过比较来确定较大者。
+
+即使在最好情况下，例如左子堆中的所有元素都大于右子堆中的所有元素，
+算法也必须连续比较，直到其中一个子堆的元素被取完。因此，结点 \(v\) 至少贡献
+\[
+\Omega(\min\{L_v,R_v\})
+\]
+次比较。
+
+下面对所有内部结点求和。先考虑一个包含 \(2^{h+1}-1\) 个结点的满二叉堆。
+在深度为 \(d\) 的层上，有 \(2^d\) 个结点。每个这样的结点的左右子堆大小都为
+\[
+2^{h-d}-1.
+\]
+因此，深度为 \(d\) 的所有结点贡献的比较次数至少为
+\[
+2^d \cdot \Omega(2^{h-d})
+=
+\Omega(2^h).
+\]
+由于
+\[
+2^h=\Theta(n),
+\]
+所以每一层贡献 \(\Omega(n)\) 次比较。
+
+堆的高度为
+\[
+h=\Theta(\lg n),
+\]
+因此所有层的总贡献为
+\[
+\Omega(n)\cdot \Theta(\lg n)
+=
+\Omega(n\lg n).
+\]
+
+对于一般的 \(n\)，堆中至少包含一个规模为 \(\Theta(n)\) 的满二叉堆作为上部子结构，
+所以上述下界仍然成立。因此，当所有元素都不同时，
+\[
+\mathrm{HEAPSORT}
+\]
+的最好情况运行时间也是
+\[
+\Omega(n\lg n).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.5-5]
+\end{problem}
+
+\begin{solution}
+证明目标：当所有元素互不相同时，\(\mathrm{HEAPSORT}\) 在最佳情况下的运行时间也是
+\[
+\Omega(n\lg n).
+\]
+
+\textbf{证明框架：}
+\(\mathrm{BUILD\mbox{-}MAX\mbox{-}HEAP}\) 的运行时间为 \(O(n)\)，因此只需证明
+\(\mathrm{HEAPSORT}\) 中 \(\mathbf{for}\) 循环部分的代价为 \(\Omega(n\lg n)\)。
+
+\textbf{第一步：简化假设}
+
+不妨设堆是一棵满二叉树，即
+\[
+n=2^k-1.
+\]
+这棵树共有 \(2^{k-1}\) 个叶子结点和 \(2^{k-1}-1\) 个内部结点，高度为
+\[
+k-1.
+\]
+
+\textbf{第二步：分析前 \(2^{k-1}\) 次提取}
+
+考虑 \(\mathbf{for}\) 循环的前 \(2^{k-1}\) 次迭代，也就是提取最大的
+\(2^{k-1}\) 个元素。这些被提取的元素在提取前必定位于堆中的某些结点上。
+我们对它们原先在堆中的位置进行着色：
+
+\[
+\begin{array}{ll}
+\text{若该位置是叶子结点，} & \text{则将其染为红色;}\\
+\text{若该位置是内部结点，} & \text{则将其染为蓝色。}
+\end{array}
+\]
+
+\textbf{第三步：着色结点的结构性质}
+
+这 \(2^{k-1}\) 个被着色的结点构成堆这棵二叉树的一棵连通子树。
+
+原因是，在最大堆中，每个结点的值大于其所有后代的值。因此，如果一个内部结点处的元素
+在某次迭代中被提取，那么它的父结点处的元素更大，必然已经在此之前被提取。
+所以，被提取元素所对应的堆位置集合构成一棵从根向下的连通子树。
+
+\textbf{第四步：蓝色结点的下界}
+
+在这 \(2^{k-1}\) 个着色结点中，红色结点是叶子结点。由于一棵有 \(m\) 个结点的二叉树，
+其叶子数不超过 \(\lceil m/2\rceil\)，所以红色结点的个数至多为
+\[
+2^{k-2}.
+\]
+因此，蓝色结点的个数至少为
+\[
+2^{k-1}-2^{k-2}=2^{k-2}.
+\]
+即至少有 \(2^{k-2}\) 个蓝色结点。
+
+\textbf{第五步：蓝色结点的移动代价}
+
+现在分析蓝色结点被提取时的代价。
+
+红色结点对应叶子位置上的元素。在某次循环迭代中，如果它被交换到根结点，是因为它恰好
+在堆的末尾位置，因此它可能不需要多次下沉操作。
+
+而蓝色结点对应内部位置上的元素。它们不在叶子位置，因此在被提取之前，必须通过
+\(\mathrm{MAX\mbox{-}HEAPIFY}\) 中的下沉交换逐步到达根结点。具体来说，一个处于深度
+\(d\) 的蓝色结点要到达根结点，其他元素至少需要进行 \(d\) 次下沉交换来为其让路。
+
+考虑最优的情况：至少 \(2^{k-2}\) 个蓝色结点以最紧凑的方式排列成一棵子树。设蓝色结点数为
+\[
+d=2^{k-2}.
+\]
+它们排列为一棵高度为 \(\lg d\) 的完全二叉树。第 \(i\) 层有 \(2^i\) 个结点，每个结点到根
+的距离为 \(i\)。因此，将这些蓝色结点全部移动到根位置进行提取所需的最少交换总数为
+\[
+\sum_{i=0}^{\lg d} i\cdot 2^i
+=
+\Omega(d\lg d).
+\]
+由于
+\[
+d=2^{k-2}=\Theta(n),
+\]
+所以
+\[
+\Omega(d\lg d)
+=
+\Omega(n\lg n).
+\]
+
+因此，提取前 \(2^{k-1}\) 个元素已经至少需要
+\[
+\Omega(n\lg n)
+\]
+的工作量。后续提取剩余元素只会增加运行时间，所以
+\[
+T(n)=\Omega(n\lg n).
+\]
+
+综上，当所有元素互不相同时，\(\mathrm{HEAPSORT}\) 在最佳情况下的运行时间也是
+\[
+\Omega(n\lg n).
+\]
+
+\textbf{补充说明：}
+该结论的严格证明来自 Schaffer 和 Sedgewick 在 1993 年发表的论文：
+\[
+\text{R. Schaffer and R. Sedgewick, ``The Analysis of Heapsort,'' Journal of Algorithms,}
+\]
+\[
+\text{Vol. 15, No. 1, pp. 76--100, 1993.}
+\]
+他们证明了当排序 \(N\) 个互不相同的元素时，\(\mathrm{HEAPSORT}\) 无论在最佳情况还是
+平均情况下，关键字移动次数都渐近于 \(N\lg N\)。其核心思想是：堆中内部结点处的元素
+若要被提取，必须先通过一系列 \(\mathrm{MAX\mbox{-}HEAPIFY}\) 操作上浮至根，而这些上浮
+操作的总代价不可避免地是 \(\Omega(n\lg n)\)，因为大量内部结点需要穿越
+\(\Omega(\lg n)\) 层才能到达根。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 6.5-9]
+\end{problem}
+
+\begin{solution}
+将每个链表的头结点指针放入一个数组 \(H\) 中，并按照结点中的关键字建立一个最小堆。
+堆中每个元素不仅保存当前结点的关键字，还保存该结点所在链表的信息。
+
+首先对这 \(k\) 个头结点调用
+\[
+\mathrm{BUILD\mbox{-}MIN\mbox{-}HEAP}(H),
+\]
+建立一个大小至多为 \(k\) 的最小堆。
+
+然后反复执行以下操作，直到堆为空：
+
+\[
+\begin{array}{ll}
+1 & x = H[1] \\
+2 & \text{将 } x \text{ 加入输出链表的末尾} \\
+3 & \mathbf{if}\ x.\mathrm{next} \ne \mathrm{NIL} \\
+4 & \quad H[1] = x.\mathrm{next} \\
+5 & \quad \mathrm{MIN\mbox{-}HEAPIFY}(H,1) \\
+6 & \mathbf{else} \\
+7 & \quad H[1] = H[H.\mathrm{heap\mbox{-}size}] \\
+8 & \quad H.\mathrm{heap\mbox{-}size} = H.\mathrm{heap\mbox{-}size}-1 \\
+9 & \quad \mathrm{MIN\mbox{-}HEAPIFY}(H,1)
+\end{array}
+\]
+
+由于每个输入链表本身已经有序，所以每次从某个链表取出当前元素后，
+该链表的下一个元素就是这个链表中剩余元素的最小值。因此，只需要把它放入堆中，
+继续和其他链表的当前最小元素比较即可。
+
+堆中最多只有 \(k\) 个元素，因此每次调用
+\[
+\mathrm{MIN\mbox{-}HEAPIFY}
+\]
+的时间为
+\[
+O(\lg k).
+\]
+整个过程中一共会输出 \(n\) 个元素，因此循环执行 \(n\) 次。建立初始最小堆的时间为
+\[
+O(k),
+\]
+所以总运行时间为
+\[
+O(k+n\lg k).
+\]
+由于 \(k\le n\)，所以
+\[
+O(k+n\lg k)=O(n\lg k).
+\]
+
+因此，该算法可以在
+\[
+O(n\lg k)
+\]
+时间内将 \(k\) 个有序链表合并成一个有序链表。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Heap Equality]
+  Prove that
+  \[
+    \forall h \in \mathbb{Z}^{+}: \lceil \log(\lfloor \frac{1}{2}h \rfloor + 1) \rceil + 1 = \lceil \log (h + 1) \rceil.
+  \]
+\end{problem}
+
+\begin{solution}
+对 \(h\) 的奇偶性分类讨论。
+
+\textbf{情况一：} \(h\) 为偶数。
+
+设
+\[
+h=2m,
+\]
+其中 \(m\in \mathbb{Z}^+\)。则
+\[
+\left\lfloor \frac{1}{2}h \right\rfloor = m.
+\]
+因此左边为
+\[
+\left\lceil \lg\left(\left\lfloor \frac{1}{2}h \right\rfloor+1\right)\right\rceil+1
+=
+\left\lceil \lg(m+1)\right\rceil+1.
+\]
+右边为
+\[
+\left\lceil \lg(h+1)\right\rceil
+=
+\left\lceil \lg(2m+1)\right\rceil.
+\]
+由于
+\[
+2m+1>2(m+1-1)=2m
+\]
+且
+\[
+2m+1\le 2(m+1),
+\]
+所以
+\[
+\lg(2m+1)\le 1+\lg(m+1).
+\]
+同时
+\[
+2m+1>2m.
+\]
+由 \(2m\) 与 \(2m+1\) 位于同一段二进制长度区间可知
+\[
+\left\lceil \lg(2m+1)\right\rceil
+=
+\left\lceil \lg(m+1)\right\rceil+1.
+\]
+因此等式成立。
+
+\textbf{情况二：} \(h\) 为奇数。
+
+设
+\[
+h=2m+1,
+\]
+其中 \(m\in \mathbb{Z}_{\ge 0}\)。则
+\[
+\left\lfloor \frac{1}{2}h \right\rfloor = m.
+\]
+因此左边为
+\[
+\left\lceil \lg(m+1)\right\rceil+1.
+\]
+右边为
+\[
+\left\lceil \lg(h+1)\right\rceil
+=
+\left\lceil \lg(2m+2)\right\rceil.
+\]
+又因为
+\[
+2m+2=2(m+1),
+\]
+所以
+\[
+\left\lceil \lg(2m+2)\right\rceil
+=
+\left\lceil 1+\lg(m+1)\right\rceil
+=
+1+\left\lceil \lg(m+1)\right\rceil.
+\]
+因此等式成立。
+
+综上，对任意 \(h\in \mathbb{Z}^+\)，都有
+\[
+\left\lceil \lg\left(\left\lfloor \frac{1}{2}h \right\rfloor+1\right)\right\rceil+1
+=
+\left\lceil \lg(h+1)\right\rceil.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+{\footnotesize 注：为提高排版可读性并保证参考文献格式的准确性，本文档中部分习题的整理与表述参考了 ChatGPT 的辅助建议。}
+
+\end{document}

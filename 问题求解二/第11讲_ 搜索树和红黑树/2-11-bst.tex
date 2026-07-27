@@ -1,0 +1,610 @@
+% 2-11-bst.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第11讲: 搜索树和红黑树}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年4月30日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 12.3-5]
+\end{problem}
+
+\begin{solution}
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_MINIMUM}(x)}\\
+1 & \mathbf{while}\ x.\mathrm{left} \ne \mathrm{NIL}\\
+2 & \qquad x \gets x.\mathrm{left}\\
+3 & \mathbf{return}\ x
+\end{array}
+\]
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_MAXIMUM}(x)}\\
+1 & \mathbf{while}\ x.\mathrm{right} \ne \mathrm{NIL}\\
+2 & \qquad x \gets x.\mathrm{right}\\
+3 & \mathbf{return}\ x
+\end{array}
+\]
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_PARENT}(T,x)}\\
+1 & p \gets \mathrm{NIL}\\
+2 & y \gets T.\mathrm{root}\\
+3 & \mathbf{while}\ y \ne \mathrm{NIL}\ \mathbf{and}\ y \ne x\\
+4 & \qquad p \gets y\\
+5 & \qquad \mathbf{if}\ x.\mathrm{key} < y.\mathrm{key}\\
+6 & \qquad \qquad y \gets y.\mathrm{left}\\
+7 & \qquad \mathbf{else}\\
+8 & \qquad \qquad y \gets y.\mathrm{right}\\
+9 & \mathbf{return}\ p
+\end{array}
+\]
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_PREDECESSOR}(T,x)}\\
+1 & \mathbf{if}\ x.\mathrm{left} \ne \mathrm{NIL}\\
+2 & \qquad \mathbf{return}\ \mathrm{TREE\_MAXIMUM}(x.\mathrm{left})\\
+3 & pred \gets \mathrm{NIL}\\
+4 & y \gets T.\mathrm{root}\\
+5 & \mathbf{while}\ y \ne \mathrm{NIL}\ \mathbf{and}\ y \ne x\\
+6 & \qquad \mathbf{if}\ x.\mathrm{key} < y.\mathrm{key}\\
+7 & \qquad \qquad y \gets y.\mathrm{left}\\
+8 & \qquad \mathbf{else}\\
+9 & \qquad \qquad pred \gets y\\
+10 & \qquad \qquad y \gets y.\mathrm{right}\\
+11 & \mathbf{return}\ pred
+\end{array}
+\]
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TRANSPLANT}(T,u,v)}\\
+1 & p \gets \mathrm{TREE\_PARENT}(T,u)\\
+2 & \mathbf{if}\ p = \mathrm{NIL}\\
+3 & \qquad T.\mathrm{root} \gets v\\
+4 & \mathbf{else\ if}\ u = p.\mathrm{left}\\
+5 & \qquad p.\mathrm{left} \gets v\\
+6 & \mathbf{else}\\
+7 & \qquad p.\mathrm{right} \gets v
+\end{array}
+\]
+
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_SEARCH}(T,k)}\\
+1 & x \gets T.\mathrm{root}\\
+2 & \mathbf{while}\ x \ne \mathrm{NIL}\ \mathbf{and}\ x.\mathrm{key} \ne k\\
+3 & \qquad \mathbf{if}\ k < x.\mathrm{key}\\
+4 & \qquad \qquad x \gets x.\mathrm{left}\\
+5 & \qquad \mathbf{else}\\
+6 & \qquad \qquad x \gets x.\mathrm{right}\\
+7 & \mathbf{return}\ x
+\end{array}
+\]
+
+\noindent\textbf{补充证明：插入时的 pred 和 succ}
+
+设 $k=z.\mathrm{key}$。在 $\mathrm{TREE\_INSERT}$ 的循环中，维护如下循环不变式：
+
+\[
+pred \text{ 是已经被排除的结点中关键字小于 } k \text{ 的最大者；}
+\]
+
+\[
+succ \text{ 是已经被排除的结点中关键字大于 } k \text{ 的最小者；}
+\]
+
+所有尚有可能改进 $pred$ 或 $succ$ 的结点，都在当前以 $x$ 为根的子树中。
+
+\medskip
+
+\noindent\textbf{初始化：}
+
+循环开始前，尚未排除任何结点，且 $x=T.\mathrm{root}$，整棵树都仍可能包含 $z$ 的前驱或后继。因此 $pred=\mathrm{NIL}$，$succ=\mathrm{NIL}$，循环不变式成立。
+
+\medskip
+
+\noindent\textbf{保持：}
+
+若 $k < x.\mathrm{key}$，则 $x$ 是一个大于 $k$ 的后继候选。由二叉搜索树性质可知，$x.\mathrm{right}$ 中所有结点的关键字都大于 $x.\mathrm{key}$，因此也都大于 $k$，并且都比 $x$ 更大。它们不可能成为比 $x$ 更接近 $k$ 的后继。因此可以安全地令
+\[
+succ \gets x
+\]
+并继续搜索 $x.\mathrm{left}$。
+
+若 $k > x.\mathrm{key}$，则 $x$ 是一个小于 $k$ 的前驱候选。由二叉搜索树性质可知，$x.\mathrm{left}$ 中所有结点的关键字都小于 $x.\mathrm{key}$，因此也都小于 $k$，并且都比 $x$ 更小。它们不可能成为比 $x$ 更接近 $k$ 的前驱。因此可以安全地令
+\[
+pred \gets x
+\]
+并继续搜索 $x.\mathrm{right}$。
+
+\medskip
+
+\noindent\textbf{终止：}
+
+循环结束时 $x=\mathrm{NIL}$，说明已经没有尚未排除的结点。由循环不变式可知，$pred$ 是整棵树中关键字小于 $k$ 的最大结点，$succ$ 是整棵树中关键字大于 $k$ 的最小结点。因此，$pred$ 和 $succ$ 分别是 $z$ 插入后的准确前驱和后继。
+
+插入 $z$ 后，只需要令
+\[
+z.\mathrm{succ} \gets succ
+\]
+若 $pred\ne \mathrm{NIL}$，再令
+\[
+pred.\mathrm{succ} \gets z
+\]
+其他结点的后继关系不变。
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_INSERT}(T,z)}\\
+1 & y \gets \mathrm{NIL}\\
+2 & x \gets T.\mathrm{root}\\
+3 & pred \gets \mathrm{NIL}\\
+4 & succ \gets \mathrm{NIL}\\
+5 & \mathbf{while}\ x \ne \mathrm{NIL}\\
+6 & \qquad y \gets x\\
+7 & \qquad \mathbf{if}\ z.\mathrm{key} < x.\mathrm{key}\\
+8 & \qquad \qquad succ \gets x\\
+9 & \qquad \qquad x \gets x.\mathrm{left}\\
+10 & \qquad \mathbf{else}\\
+11 & \qquad \qquad pred \gets x\\
+12 & \qquad \qquad x \gets x.\mathrm{right}\\
+13 & z.\mathrm{left} \gets \mathrm{NIL}\\
+14 & z.\mathrm{right} \gets \mathrm{NIL}\\
+15 & z.\mathrm{succ} \gets succ\\
+16 & \mathbf{if}\ pred \ne \mathrm{NIL}\\
+17 & \qquad pred.\mathrm{succ} \gets z\\
+18 & \mathbf{if}\ y = \mathrm{NIL}\\
+19 & \qquad T.\mathrm{root} \gets z\\
+20 & \mathbf{else\ if}\ z.\mathrm{key} < y.\mathrm{key}\\
+21 & \qquad y.\mathrm{left} \gets z\\
+22 & \mathbf{else}\\
+23 & \qquad y.\mathrm{right} \gets z
+\end{array}
+\]
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{TREE\_DELETE}(T,z)}\\
+1 & pred \gets \mathrm{TREE\_PREDECESSOR}(T,z)\\
+2 & s \gets z.\mathrm{succ}\\
+3 & \mathbf{if}\ pred \ne \mathrm{NIL}\\
+4 & \qquad pred.\mathrm{succ} \gets s\\
+5 & \mathbf{if}\ z.\mathrm{left} = \mathrm{NIL}\\
+6 & \qquad \mathrm{TRANSPLANT}(T,z,z.\mathrm{right})\\
+7 & \mathbf{else\ if}\ z.\mathrm{right} = \mathrm{NIL}\\
+8 & \qquad \mathrm{TRANSPLANT}(T,z,z.\mathrm{left})\\
+9 & \mathbf{else}\\
+10 & \qquad y \gets s\\
+11 & \qquad p_y \gets \mathrm{TREE\_PARENT}(T,y)\\
+12 & \qquad \mathbf{if}\ p_y \ne z\\
+13 & \qquad \qquad \mathrm{TRANSPLANT}(T,y,y.\mathrm{right})\\
+14 & \qquad \qquad y.\mathrm{right} \gets z.\mathrm{right}\\
+15 & \qquad \mathrm{TRANSPLANT}(T,z,y)\\
+16 & \qquad y.\mathrm{left} \gets z.\mathrm{left}
+\end{array}
+\]
+
+
+
+\noindent\textbf{时间复杂度：}
+
+$\mathrm{TREE\_SEARCH}$，$\mathrm{TREE\_PARENT}$，$\mathrm{TREE\_PREDECESSOR}$ 都只沿树高方向走一条路径，时间为 $O(h)$。
+
+$\mathrm{TREE\_INSERT}$ 和 $\mathrm{TREE\_DELETE}$ 只调用常数次这些过程，因此 $\mathrm{SEARCH}$，$\mathrm{INSERT}$，$\mathrm{DELETE}$ 的运行时间均为 $O(h)$。
+
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 13.1-5]
+\end{problem}
+
+\begin{solution}
+\noindent\textbf{证明：}
+
+设结点 $x$ 的黑高为 $bh(x)$。根据红黑树的性质，从结点 $x$ 到其任意后代叶结点的所有简单路径都包含相同数目的黑结点。因此，从 $x$ 到任意后代叶结点的路径中，黑结点数均为 $bh(x)$。
+
+现在考虑从 $x$ 到某个后代叶结点的一条简单路径。由于红黑树中红结点的两个孩子都是黑结点，所以在这条路径上不可能出现两个连续的红结点。因此，路径上的红结点数至多等于黑结点数。
+
+于是，任意一条从 $x$ 到后代叶结点的简单路径，其长度至多为
+\[
+bh(x)+bh(x)=2bh(x).
+\]
+也就是说，最长路径的长度至多为 $2bh(x)$。
+
+另一方面，任意一条从 $x$ 到后代叶结点的简单路径都必须包含 $bh(x)$ 个黑结点，因此其长度至少为
+\[
+bh(x).
+\]
+也就是说，最短路径的长度至少为 $bh(x)$。
+
+设从 $x$ 到其后代叶结点的最长简单路径长度为 $L$，最短简单路径长度为 $S$。由上面的讨论可得
+\[
+L \le 2bh(x),
+\]
+且
+\[
+S \ge bh(x).
+\]
+因此
+\[
+L \le 2bh(x) \le 2S.
+\]
+
+所以，在一棵红黑树中，从任一结点 $x$ 到其后代叶结点的所有简单路径中，最长的一条至多是最短一条的 $2$ 倍。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 13.1-7]
+\end{problem}
+
+\begin{solution}
+\noindent\textbf{解：}
+\noindent\textbf{最大比值：}
+
+由于红黑树中红结点的两个孩子都必须是黑结点，所以不会出现两个连续的红结点。
+因此，每个红色内部结点的父结点都是黑色内部结点。
+
+另一方面，一个黑色内部结点最多有两个红色孩子，所以红色内部结点数至多是黑色内部结点数的两倍，即
+\[
+R \le 2B.
+\]
+因此
+\[
+\frac{R}{B} \le 2.
+\]
+
+这个上界可以达到。例如，取一棵完全二叉树，使根为黑色，之后各层红黑交替，并且最底层内部结点为红色。此时每个黑色内部结点都有两个红色内部孩子，所以
+\[
+R=2B.
+\]
+因此最大比值为
+\[
+\boxed{2}.
+\]
+
+\noindent\textbf{最小比值：}
+
+因为红色内部结点数不可能小于 $0$，所以
+\[
+R \ge 0.
+\]
+因此
+\[
+\frac{R}{B} \ge 0.
+\]
+
+这个下界也可以达到。例如，取一棵所有内部结点都是黑色的完全二叉树。此时
+\[
+R=0,
+\]
+所以
+\[
+\frac{R}{B}=0.
+\]
+
+因此最小比值为
+\[
+\boxed{0}.
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 13.3-5]
+\end{problem}
+
+\begin{solution}
+\noindent\textbf{证明：}
+
+对插入的结点数 $n$ 作归纳。
+
+当 $n=2$ 时，第一次插入的结点成为根，并在最后被染成黑色。第二次插入的结点作为根的孩子被插入，初始颜色为红色。由于它的父结点是黑色，修复过程不会改变它的颜色。因此，当 $n=2$ 时，树中至少有一个红色内部结点。
+
+假设当插入 $n-1$ 个结点且 $n-1>1$ 时，所得红黑树中至少有一个红色内部结点。现在插入第 $n$ 个结点 $z$。根据 $\mathrm{RB\mbox{-}INSERT}$，新结点 $z$ 初始被染成红色。
+
+如果 $z$ 的父结点是黑色，则不需要进入修复循环。此时 $z$ 仍为红色，并且 $z$ 不是根，所以最后将根染成黑色不会影响 $z$。因此插入后树中至少有一个红色内部结点。
+
+如果 $z$ 的父结点是红色，则进入 $\mathrm{RB\mbox{-}INSERT\mbox{-}FIXUP}$。在修复过程中：
+
+\[
+\text{情况 1：父结点和叔结点被染成黑色，祖父结点被染成红色。}
+\]
+
+此时至少产生了一个红色结点，即祖父结点；若修复继续向上进行，新插入结点 $z$ 本身仍保持红色。
+
+\[
+\text{情况 2 和情况 3：通过旋转和重新着色，使原祖父结点被染成红色。}
+\]
+
+旋转后，这个红色结点不是根，因此最后把根染成黑色不会影响它。
+
+对称情况同理。因此，每次插入并修复后，只要树中结点数大于 $1$，树中就至少存在一个红色内部结点。
+
+由归纳法可知，若 $n>1$，则用 $\mathrm{RB\mbox{-}INSERT}$ 插入 $n$ 个结点得到的红黑树至少有一个红色内部结点。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 13.4-1]
+\end{problem}
+
+\begin{solution}
+在调用 $\mathrm{RB\mbox{-}DELETE\mbox{-}FIXUP}(T,x)$ 之前，原来的红黑树根是黑色的。删除过程中，根可能变成红色的唯一情况是：被删除的结点是根，并且替代它成为新根的结点 $x$ 是红色的。此时 $x=T.\mathrm{root}$，所以修复过程中的 while 循环条件
+\[
+x \ne T.\mathrm{root}
+\]
+不成立，循环不会执行。然后第 23 行执行
+\[
+x.\mathrm{color}=\mathrm{BLACK},
+\]
+于是新根被染成黑色。
+
+接下来考虑 while 循环内部的情况。如果循环过程中执行 case 2，那么算法令
+\[
+x \gets x.p.
+\]
+如果此时 $x$ 上升到了根结点，则循环结束，并在第 23 行把 $x$ 染成黑色。因此根为黑色。
+
+如果执行 case 4，算法最后令
+\[
+x \gets T.\mathrm{root}.
+\]
+因此循环结束后，第 23 行同样会把根染成黑色。
+
+在其他情况下，如果 $x$ 没有成为根，则根结点要么没有被改变，要么在旋转和重新着色后仍然保持黑色。例如在 case 1 中，若 $x.p$ 原来是根，则旋转后新的根是 $w$，而算法已经令
+\[
+w.\mathrm{color}=\mathrm{BLACK}.
+\]
+因此根仍然是黑色的。
+
+右、左对称的情况完全相同。
+
+综上，无论 $\mathrm{RB\mbox{-}DELETE\mbox{-}FIXUP}$ 如何执行，若 $x$ 最终成为根，则第 23 行会把它染成黑色；若 $x$ 没有成为根，则根始终保持黑色。因此，执行 $\mathrm{RB\mbox{-}DELETE\mbox{-}FIXUP}$ 之后，树根一定是黑色的。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 13.4-7]
+\end{problem}
+
+\begin{solution}
+\noindent\textbf{13.4-7 解：}
+
+结果不一定和初始红黑树一样。下面给出一个反例。
+
+初始红黑树为
+\[
+\begin{array}{c}
+10\mathrm{B}\\
+/\\[-1mm]
+5\mathrm{R}
+\end{array}
+\]
+其中所有的 $\mathrm{NIL}$ 叶结点都是黑色。该树满足红黑树性质。
+
+现在插入结点 $x$，令
+\[
+x.\mathrm{key}=3.
+\]
+按照二叉搜索树的插入方式，$x$ 会作为结点 $5$ 的左孩子插入，并且初始颜色为红色。此时 $x$ 的父结点 $5$ 是红色，叔结点为黑色的 $\mathrm{NIL}$，所以在 $\mathrm{RB\mbox{-}INSERT\mbox{-}FIXUP}$ 中属于 case 3。
+
+于是将结点 $5$ 染成黑色，将结点 $10$ 染成红色，并对结点 $10$ 做右旋。插入完成后的树为
+\[
+\begin{array}{ccc}
+ & 5\mathrm{B} & \\
+/ & & \backslash\\[-1mm]
+3\mathrm{R} & & 10\mathrm{R}
+\end{array}
+\]
+
+接着用 $\mathrm{RB\mbox{-}DELETE}$ 删除刚刚插入的结点 $x$，也就是结点 $3$。由于结点 $3$ 是红色叶结点，删除它不会破坏红黑树性质，因此不需要执行额外的修复操作。删除后的树为
+\[
+\begin{array}{ccc}
+ & 5\mathrm{B} & \\
+ & & \backslash\\[-1mm]
+ & & 10\mathrm{R}
+\end{array}
+\]
+
+而初始树为
+\[
+\begin{array}{c}
+10\mathrm{B}\\
+/\\[-1mm]
+5\mathrm{R}
+\end{array}
+\]
+二者的根结点不同，结点之间的父子关系也不同。因此，插入一个结点后再删除它，最终得到的红黑树不一定和初始红黑树相同。
+
+所以答案是：不一定一样。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 13-3: AVL trees]
+\end{problem}
+
+\begin{solution}
+设空树高度为 $-1$，单个结点高度为 $0$。对任意结点 $x$，有
+\[
+x.h=1+\max\{x.left.h,x.right.h\}.
+\]
+
+\medskip
+
+\noindent\textbf{(a)}
+
+设 $N(h)$ 表示高度为 $h$ 的 AVL 树中最少的内部结点数。为了使高度为 $h$ 且结点数最少，根的两个子树高度应当尽可能小，并且高度差最多为 $1$。因此两个子树的高度可以分别取为 $h-1$ 和 $h-2$。于是
+\[
+N(h)=1+N(h-1)+N(h-2).
+\]
+初始条件为
+\[
+N(0)=1,\qquad N(1)=2.
+\]
+
+由递推式可知，$N(h)$ 至少按斐波那契数列增长。因此存在常数 $c>0$，使得
+\[
+N(h)\ge c\varphi^h,
+\]
+其中
+\[
+\varphi=\frac{1+\sqrt 5}{2}.
+\]
+若一棵 AVL 树有 $n$ 个结点，高度为 $h$，则
+\[
+n\ge N(h)\ge c\varphi^h.
+\]
+所以
+\[
+h\le \log_{\varphi}\frac{n}{c}=O(\lg n).
+\]
+因此，含有 $n$ 个结点的 AVL 树高度为
+\[
+O(\lg n).
+\]
+
+\medskip
+
+\noindent\textbf{(b)}
+
+关于 $\mathrm{BALANCE}(x)$。假设 $x.left$ 和 $x.right$ 本身都是 AVL 树，并且
+\[
+|x.left.h-x.right.h|\le 2.
+\]
+若
+\[
+|x.left.h-x.right.h|\le 1,
+\]
+则以 $x$ 为根的子树已经平衡，只需要更新 $x.h$ 即可。
+
+若左子树比右子树高 $2$，即
+\[
+x.left.h=x.right.h+2,
+\]
+令
+\[
+y=x.left.
+\]
+如果
+\[
+y.left.h\ge y.right.h,
+\]
+这种情况，对 $x$ 做一次右旋即可。若
+\[
+y.left.h<y.right.h,
+\]
+这种情况，直接对x右旋，y.right.h的高度会和转下来的x相当，出现问题。需要先对 $y$ 做一次左旋，再对 $x$ 做一次右旋。
+
+若右子树比左子树高 $2$，将上述过程左右交换即可
+每次旋转后，按照从下到上的顺序重新计算被改变结点的高度。由于旋转只改变常数个结点的指针和高度，所以 $\mathrm{BALANCE}(x)$ 的运行时间为 $O(1)$。
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{BALANCE}(x)}\\
+1 & \mathbf{if}\ x.left.h > x.right.h+1\\
+2 & \qquad y \gets x.left\\
+3 & \qquad \mathbf{if}\ y.right.h > y.left.h\\
+4 & \qquad \qquad \mathrm{LEFT\mbox{-}ROTATE}(y)\\
+5 & \qquad \mathrm{RIGHT\mbox{-}ROTATE}(x)\\
+6 & \mathbf{else\ if}\ x.right.h > x.left.h+1\\
+7 & \qquad y \gets x.right\\
+8 & \qquad \mathbf{if}\ y.left.h > y.right.h\\
+9 & \qquad \qquad \mathrm{RIGHT\mbox{-}ROTATE}(y)\\
+10 & \qquad \mathrm{LEFT\mbox{-}ROTATE}(x)\\
+11 & \mathbf{else}\\
+12 & \qquad x.h \gets 1+\max\{x.left.h,x.right.h\}
+\end{array}
+\]
+
+\medskip
+
+\noindent\textbf{(c)}
+
+过程 $\mathrm{AVL\mbox{-}INSERT}(x,z)$ 先按照普通二叉搜索树的规则把 $z$ 插入到以 $x$ 为根的子树中。插入完成后，从插入路径向上回溯，更新高度，并在第一个失衡的结点处调用 $\mathrm{BALANCE}$。
+
+\[
+\begin{array}{ll}
+\multicolumn{2}{l}{\mathrm{AVL\mbox{-}INSERT}(x,z)}\\
+1 & \mathbf{if}\ x=\mathrm{NIL}\\
+2 & \qquad z.left \gets \mathrm{NIL}\\
+3 & \qquad z.right \gets \mathrm{NIL}\\
+4 & \qquad z.h \gets 0\\
+5 & \qquad \mathbf{return}\ z\\
+6 & \mathbf{if}\ z.key < x.key\\
+7 & \qquad x.left \gets \mathrm{AVL\mbox{-}INSERT}(x.left,z)\\
+8 & \mathbf{else}\\
+9 & \qquad x.right \gets \mathrm{AVL\mbox{-}INSERT}(x.right,z)\\
+10 & x.h \gets 1+\max\{x.left.h,x.right.h\}\\
+11 & \mathbf{if}\ |x.left.h-x.right.h|>1\\
+12 & \qquad x \gets \mathrm{BALANCE}(x)\\
+13 & \mathbf{return}\ x
+\end{array}
+\]
+
+要把结点 $z$ 插入到整棵 AVL 树 $T$ 中，只需要调用
+\[
+T.root\gets \mathrm{AVL\mbox{-}INSERT}(T.root,z).
+\]
+
+这里返回新的子树根，是因为旋转之后，原来的根结点可能不再是该子树的根。
+
+\medskip
+
+\noindent\textbf{(d)}
+
+由 (a) 可知，含有 $n$ 个结点的 AVL 树高度为 $O(\lg n)$。因此，普通二叉搜索树插入部分只沿着一条从根到叶子的路径向下走，时间为
+\[
+O(\lg n).
+\]
+
+插入完成后，算法沿着同一条路径向上更新高度，因此这部分时间也是
+\[
+O(\lg n).
+\]
+
+对于每一个被检查的结点，更新高度只需要常数时间。若发现某个结点失衡，则调用 $\mathrm{BALANCE}$。由 (b) 可知，$\mathrm{BALANCE}$ 最多进行两次旋转，因此旋转次数为 $O(1)$，并且每次旋转只改变常数个指针和高度，耗时为 $O(1)$。
+
+补充说明：AVL 插入中只需要在最低的失衡祖先处进行一次平衡调整。因为插入只会使插入路径上的子树高度增加 $1$。在最低失衡结点处经过单旋或双旋后，该子树的高度恢复到插入前的高度，因此它的祖先结点不会继续失衡。
+
+所以，$\mathrm{AVL\mbox{-}INSERT}$ 的总运行时间为
+\[
+O(\lg n),
+\]
+并且旋转次数为
+\[
+O(1).
+\]
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+\textit{致谢：本文档的部分内容排版参考并使用 ChatGPT 辅助修改手写版完成，以提高格式规范性与可读性。}
+\end{document}

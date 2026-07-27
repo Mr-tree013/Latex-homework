@@ -1,0 +1,557 @@
+% 2-1-correctness.tex
+
+\documentclass[a4paper, justified]{tufte-handout}
+\input{hw-preamble} % feel free to modify this file
+\title{第1讲: 算法问题与解题的正确性}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年2月21日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $2-1$]
+\end{problem}
+
+\begin{solution}
+\textbf{解：}
+
+设原问题规模为 $n$，归并排序被修改为：当子问题规模为 $n/k$ 时，使用插入排序排序每个子表，然后再使用归并的方式合并这些子表。
+
+\begin{enumerate}
+\item[(a)] 
+
+每个子表的长度为 $n/k$。插入排序在最坏情况下的运行时间为
+
+\[
+\Theta\!\left(\left(\frac{n}{k}\right)^2\right)
+\]
+
+共有 $k$ 个这样的子表，因此总时间为
+
+\[
+k \cdot \Theta\!\left(\left(\frac{n}{k}\right)^2\right)
+= \Theta\!\left(\frac{n^2}{k}\right)
+\]
+
+当把 $k$ 视为常数时，
+
+\[
+\Theta\!\left(\frac{n^2}{k}\right)=\Theta(nk)
+\]
+
+因此插入排序在最坏情况下可以在
+
+\[
+\Theta(nk)
+\]
+
+时间内完成这些子表的排序。
+
+\item[(b)] 
+
+现在共有 $k$ 个长度为 $n/k$ 的已排序子表。
+
+使用归并排序的合并结构，每一层合并需要
+
+\[
+\Theta(n)
+\]
+
+时间，而合并的层数为
+
+\[
+\log k
+\]
+
+因此总的合并时间为
+
+\[
+\Theta(n \log k)
+\]
+
+又因为
+
+\[
+\log k = \log n - \log (n/k)
+\]
+
+所以该时间也可写为
+
+\[
+\Theta(n \log (n/k)).
+\]
+
+\item[(c)] 
+
+修改后的算法最坏情况运行时间为
+
+\[
+T(n) = \Theta(nk + n \log (n/k)).
+\]
+
+要使该算法与标准归并排序具有相同的渐近运行时间
+
+\[
+\Theta(n \log n),
+\]
+
+必须满足
+
+\[
+nk = O(n \log n).
+\]
+
+于是得到
+
+\[
+k = O(\log n).
+\]
+
+因此，$k$ 的最大渐近取值为
+
+\[
+k = \Theta(\log n).
+\]
+
+\item[(d)] 
+
+在实际实现中，$k$ 通常选择为一个较小的常数，使得子问题规模较小时使用插入排序能够减少递归开销并提高缓存局部性。因此实践中常取
+
+\[
+k = O(1),
+\]
+
+例如 $k=16$ 或 $k=32$ 等经验值。
+\end{enumerate}
+% 填写你的答案
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $2-2$]
+\end{problem}
+
+\begin{solution}
+\textbf{思考题 2-2}
+
+\textbf{解：}
+
+给定冒泡排序：
+
+\noindent\textsc{BUBBLESORT}$(A)$:
+\[
+\begin{array}{l}
+\textbf{for } i = 1 \textbf{ to } A.\text{length}-1 \\
+\quad \textbf{for } j = A.\text{length} \textbf{ downto } i+1 \\
+\quad\quad \textbf{if } A[j] < A[j-1] \\
+\quad\quad\quad \text{exchange } A[j] \text{ with } A[j-1].
+\end{array}
+\]
+
+令输出数组为 \(A'\)。
+
+\begin{enumerate}
+\item[(a)]
+为了证明\textsc{BUBBLESORT}正确，除证明它终止并满足
+\[
+A'[1]\le A'[2]\le \cdots \le A'[n],
+\qquad (n = A.\text{length})
+\]
+之外，还需要证明：\(A'\) 是 \(A\) 的一个排列（即包含与 \(A\) 完全相同的元素多重集）。
+这是因为算法只通过相邻交换改变元素位置，不应引入/丢失元素。
+
+\item[(b)]
+对第 \(2\sim 4\) 行内层 \textbf{for} 循环（固定 \(i\)）给出循环不变式：
+
+\emph{在每次迭代开始时（当前 \(j\)），元素 \(A[j]\) 是子数组 \(A[j..n]\) 中的最小元素。}
+
+\begin{enumerate}
+\item Initialization
+
+内层循环第一次迭代时 \(j=n\)，子数组 \(A[n..n]\) 只有一个元素，因此 \(A[j]\) 显然是 \(A[j..n]\) 的最小元素，不变式成立。
+
+\item Maintenance
+
+假设某次迭代开始时不变式成立，即 \(A[j]\) 是 \(A[j..n]\) 的最小元素。
+本次迭代比较 \(A[j]\) 与 \(A[j-1]\)：
+\begin{itemize}
+\item 若 \(A[j] < A[j-1]\)，交换后二者位置互换，此时 \(A[j-1]\) 变为较小者；
+\item 若 \(A[j] \ge A[j-1]\)，不交换，此时 \(A[j-1]\) 仍不大于 \(A[j]\)。
+\end{itemize}
+无论是否交换，迭代结束后 \(j\) 将减 1，下一次迭代开始时的当前位置为 \(j-1\)，且 \(A[j-1]\) 为 \(A[j-1..n]\) 的最小元素，因此不变式保持。
+
+\item Termination
+
+内层循环终止时 \(j=i+1\) 已处理完成。由不变式可知，此时
+\[
+A[i] \text{ 是 } A[i..n] \text{ 的最小元素。}
+\]
+\end{enumerate}
+
+\item[(c)]
+利用 (b) 的终止结论，为第 \(1\sim 4\) 行外层 \textbf{for} 循环给出循环不变式：
+
+\emph{在外层循环每次迭代开始时（当前 \(i\)），子数组 \(A[1..i-1]\) 已按非降序排列，并且由原数组中最小的 \(i-1\) 个元素组成。}
+
+\begin{enumerate}
+\item Initialization
+
+当 \(i=1\) 时，子数组 \(A[1..0]\) 为空，平凡地有序且包含最小的 \(0\) 个元素，不变式成立。
+
+\item Maintenance
+
+假设迭代开始时 \(A[1..i-1]\) 已有序且是最小的 \(i-1\) 个元素。
+由 (b) 部分内层循环终止时的性质可知，执行完内层循环后，\(A[i]\) 成为 \(A[i..n]\) 的最小元素。
+因此，\(A[i]\) 是全数组剩余元素中的最小者，且满足
+\[
+A[i-1] \le A[i].
+\]
+于是 \(A[1..i]\) 仍按非降序排列，并且由最小的 \(i\) 个元素组成，不变式得以保持。
+
+\item Termination
+
+外层循环终止时 \(i=n\)，由不变式可知 \(A[1..n]\) 已按非降序排列，即
+\[
+A'[1]\le A'[2]\le \cdots \le A'[n].
+\]
+同时由 (a) 中“只做交换”可知输出是输入的排列，因此算法正确。
+\end{enumerate}
+
+\item[(d)]
+最坏情况下，外层循环执行 \(n-1\) 次；第 \(i\) 次外层迭代中，内层循环执行 \(n-i\) 次，
+总步数为
+\[
+\sum_{i=1}^{n-1} (n-i) = \frac{n(n-1)}{2}.
+\]
+因此
+\[
+T(n)=\Theta(n^2).
+\]
+与插入排序相比：两者最坏情况均为 \(\Theta(n^2)\)，但插入排序在输入接近有序时可达 \(\Theta(n)\)，平均性能优于冒泡排序。
+\end{enumerate}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $2-3$]
+\end{problem}
+
+\begin{solution}
+\textbf{解：}
+
+设多项式
+\[
+P(x) = \sum_{i=0}^{n} a_i x^i .
+\]
+
+\begin{enumerate}
+\item[(a)]
+
+由题意可知，霍纳规则：
+
+\[
+\begin{array}{l}
+y = 0 \\
+\textbf{for } i = n \textbf{ downto } 0 \\
+\quad y = a_i + x \cdot y
+\end{array}
+\]
+
+循环执行 \(n+1\) 次，每次只进行常数次算术运算，因此运行时间为
+
+\[
+T(n) = \Theta(n).
+\]
+
+\item[(b)]
+
+朴素的多项式求值算法如下：
+
+\[
+\begin{array}{l}
+y = 0,\quad k = 1 \\
+\textbf{for } i = 0 \textbf{ to } n \\
+\quad y = y + a_i \cdot k \\
+\quad k = k \cdot x
+\end{array}
+\]
+
+每次循环进行常数次运算，共执行 \(n+1\) 次，因此运行时间为
+
+\[
+T(n) = \Theta(n).
+\]
+
+\item[(c)]
+
+证明霍纳规则的正确性。考虑循环不变式：
+
+在每次循环开始时（当前索引为 \(i\)），变量 \(y\) 满足
+\[
+y = \sum_{k=0}^{n-i-1} a_{k+i+1} x^k .
+\]
+
+\textbf{Initialization}
+
+当第一次迭代开始时 \(i=n\)，此时
+\[
+y = 0.
+\]
+而
+\[
+\sum_{k=0}^{-1} a_{k+n+1} x^k = 0,
+\]
+因此不变式成立。
+
+\textbf{Maintenance}
+
+假设某次迭代开始时不变式成立，即
+\[
+y = \sum_{k=0}^{n-i-1} a_{k+i+1} x^k .
+\]
+
+本次迭代执行
+
+\[
+y' = a_i + x \cdot y.
+\]
+
+代入假设得
+
+\[
+y' = a_i + x \sum_{k=0}^{n-i-1} a_{k+i+1} x^k
+\]
+
+\[
+= a_i + \sum_{k=1}^{n-i} a_{k+i} x^k
+\]
+
+\[
+= \sum_{k=0}^{n-i} a_{k+i} x^k .
+\]
+
+下一次迭代前索引变为 \(i-1\)，于是
+
+\[
+y = \sum_{k=0}^{n-(i-1)-1} a_{k+i} x^k,
+\]
+
+不变式保持成立。
+
+\textbf{Termination}
+
+循环终止时 \(i=-1\)，于是
+
+\[
+y = \sum_{k=0}^{n} a_k x^k = P(x).
+\]
+
+因此该算法正确计算多项式的值。
+
+\item[(d)]
+
+由 (a) 和 (b) 可知，霍纳规则与上述朴素算法的渐进运行时间均为
+
+\[
+\Theta(n),
+\]
+
+但霍纳规则只需一次乘法和一次加法即可完成每次迭代，因此常数因子更小，在实践中更高效。
+\end{enumerate}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $2-4$]
+\end{problem}
+
+\begin{solution}
+\textbf{解：}
+
+\begin{enumerate}
+
+\item[(a)]
+
+数组 \(A=\langle 2,3,8,6,1\rangle\) 的逆序对为满足
+\(i<j\) 且 \(A[i]>A[j]\) 的元素对。
+
+枚举可得：
+
+\[
+(8,6),\ (2,1),\ (3,1),\ (8,1),\ (6,1).
+\]
+
+\item[(b)]
+
+当数组为单调递减序列
+
+\[
+\langle n,n-1,\dots,2,1\rangle
+\]
+
+时，每一对元素都构成逆序对，因此逆序对数达到最大。
+
+逆序对总数为
+
+\[
+\binom{n}{2}=\frac{n(n-1)}{2}.
+\]
+
+由于任意数组的逆序对数不可能超过元素对总数，因此最大逆序对数为
+
+\[
+\frac{n(n-1)}{2}.
+\]
+
+\item[(c)]
+
+插入排序的运行时间与逆序对数量成线性关系。
+
+在插入排序中，第 \(j\) 次循环时，需要将元素
+\(A[j]\) 插入到已经排好序的子数组 \(A[1..j-1]\) 中。
+每向左移动一步，就恰好消去一个逆序对，且终止时的逆序对数为0。
+
+因此元素 \(A[j]\) 的移动次数等于满足
+
+\[
+(i,j),\quad i<j
+\]
+
+的逆序对数量。
+
+对所有 \(j\) 累加可知，总移动次数正好等于数组中的逆序对数。
+由于每次循环还包含常数时间操作，因此
+
+\[
+T(n)=\Theta(n + \text{逆序对数}).
+\]
+
+\item[(d)]
+
+可以利用归并排序在 \(\Theta(n\log n)\) 时间内统计逆序对。
+
+在合并两个有序子数组时：
+
+若 \(L[i] \le R[j]\)，则正常复制元素；
+
+若 \(L[i] > R[j]\)，则产生
+
+\[
+n_1 - i + 1
+\]
+
+个逆序对，其中 \(n_1\) 为左子数组长度。
+这是因为 \(L[i],L[i+1],\dots,L[n_1]\) 都大于 \(R[j]\)。
+
+因此在 \textsc{MERGE} 过程中增加计数：
+
+\[
+\text{pair} = \text{pair} + (n_1 - i + 1).
+\]
+
+完整归并过程保持不变，只需在出现
+\(L[i] > R[j]\) 时增加上述计数即可。
+
+由于归并排序的递归结构不变，总运行时间仍为
+
+\[
+T(n)=\Theta(n\log n).
+\]
+
+\end{enumerate}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $3-2$]
+\end{problem}
+
+\begin{solution}
+\begin{figure}[htb]
+	\centering
+	\includegraphics[width=\linewidth]{image.png}
+\end{figure}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem $3-4$]
+\end{problem}
+
+\begin{solution}
+
+\textbf{解：}
+
+\begin{enumerate}
+\item[(a)] \textbf{否（$\times$）}。
+取 $f(n)=n,\ g(n)=n^2$，则 $f(n)=O(g(n))$ 成立，但若命题要求推出 $g(n)=O(f(n))$，则需 $n^2=O(n)$，显然不成立。
+
+\item[(b)] \textbf{否（$\times$）}。
+取 $f(n)=n^2,\ g(n)=n$，则 $f(n)+g(n)=n^2+n=\Theta(n^2)$。
+若命题声称 $n^2+n=\Theta(\min\{n^2,n\})=\Theta(n)$，则矛盾。
+
+\item[(c)] \textbf{是（$\checkmark$）}。
+若 $f(n)=O(g(n))$，则存在常数 $c>0$ 与 $n_0$，使得对所有 $n\ge n_0$，
+\[
+0<f(n)\le c\,g(n).
+\]
+两边取对数（假设取 $\lg$，且 $f,g$ 充分大以保证对数有定义）得
+\[
+\lg f(n)\le \lg c+\lg g(n),
+\]
+从而
+\[
+\lg f(n)=O(\lg g(n)).
+\]
+
+\item[(d)] \textbf{是（$\checkmark$）}。同 (c) 的推导方式可得。
+
+\item[(e)] \textbf{否（$\times$）}。
+取 $f(n)=\dfrac{1}{n}$（对应比较项取 $\dfrac{1}{n^2}$），则
+\[
+\frac{1}{n}\neq O\!\left(\frac{1}{n^2}\right),
+\]
+因此该断言不成立。
+
+\item[(f)] \textbf{是（$\checkmark$）}。
+若 $f(n)=O(g(n))$，则存在常数 $c>0$ 与 $n_0$，使得对所有 $n\ge n_0$，
+\[
+f(n)\le c\,g(n).
+\]
+于是
+\[
+g(n)\ge \frac{1}{c}f(n),
+\]
+故
+\[
+g(n)=\Omega(f(n)).
+\]
+
+\item[(g)] \textbf{否（$\times$）}。
+取 $f(n)=e^n$，若命题声称 $e^n=O(e^{n/2})$，则需存在 $c>0,n_0$ 使得对所有 $n\ge n_0$，
+\[
+e^n\le c\,e^{n/2}.
+\]
+等价于 $e^{n/2}\le c$，当 $n\to\infty$ 左侧趋于无穷大，矛盾。
+
+\item[(h)] \textbf{否（$\times$）}。
+取 $f(n)=n$。已知 $n+o(n)=\Theta(n)$ 恒成立，但若由此推出 $o(n)=\Theta(n)$，则与
+$o(n)$ 的定义（$o(n)/n\to 0$）矛盾，因此该断言不成立。
+\end{enumerate}
+
+\end{solution}
+%%%%%%%%%%%%%%%
+\vspace{1em}
+\begin{center}
+\footnotesize
+\textit{致谢：本文档的部分内容排版参考并使用 ChatGPT 辅助修改手写版完成，以提高格式规范性与可读性。}
+\end{center}
+
+
+\end{document}

@@ -1,0 +1,512 @@
+% 2-5-solving-recurrence.tex
+
+\documentclass[a4paper, justified]{tufte-handout}
+\input{hw-preamble} % feel free to modify this file
+\title{第4讲: 递归及其数学基础}
+\me{黄秦思楚}{251880385}{}{}
+\date{截止时间：2025年3月12日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.1-16]
+\end{problem}
+
+\begin{solution}
+去掉“两个耳朵不相邻”这一条件后，原证明需要补充一个引理，否则归纳步骤不够严谨。
+
+设把原多边形沿一条对角线分成两个较小的三角剖分多边形 $P_1,P_2$。由较弱的归纳假设，只能知道每个 $P_i$ 若不是三角形，则至少有两个耳朵，但这两个耳朵未必直接知道是不相邻的。这样原证明中“合并后每个非三角形子多边形至少还能保留一个耳朵”这一步就不能直接使用，因为若一个子多边形的两个耳朵恰好是新对角线的两个端点，则合并后这两个耳朵都可能消失。
+
+因此要补充证明下面的引理：
+
+\textbf{引理：}若一个三角剖分多边形有两个相邻的耳朵，则它必为三角形。
+
+证明如下。设 $u,v$ 是两个相邻耳朵，即 $uv$ 是原多边形的一条边。由于 $u$ 是耳朵，所以 $u$ 不与任何对角线关联；同理 $v$ 也不与任何对角线关联。边 $uv$ 在三角剖分中必属于某个三角形 $uvw$。于是 $uw$ 和 $vw$ 都是与耳朵相连的边，只能是原多边形的边，不能是对角线。故 $uv,uw,vw$ 全是多边形的边，从而该多边形只能是三角形。引理得证。
+
+由此立得其逆否命题：若一个三角剖分多边形不是三角形，则它的两个耳朵不可能相邻。
+
+这样，当 $P_i$ 不是三角形时，虽然归纳假设只给出“至少两个耳朵”，但由引理可知这两个耳朵实际上必不相邻。新加入的那条对角线在 $P_i$ 中的两个端点是相邻顶点，因此它至多消去其中一个耳朵，不可能把两个耳朵同时消去，所以合并后 $P_i$ 至少还保留一个耳朵。若 $P_i$ 是三角形，则合并后也仍会留下一个耳朵。
+
+因此两个子多边形合并后各至少贡献一个耳朵，原多边形至少有两个耳朵。也就是说，删去“两个耳朵不相邻”这一表述后，证明仍可成立，但必须补上上面的引理，才能使归纳步骤完整严谨。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.2-11]
+\end{problem}
+
+\begin{solution}
+设
+$$
+S(n)=\frac{T(n)}{2^n}.
+$$
+则原递推式
+$$
+T(n)=2T(n-1)+n2^n,\qquad T(0)=1
+$$
+两边同除以 $2^n$，得
+$$
+\frac{T(n)}{2^n}=\frac{2T(n-1)}{2^n}+n,
+$$
+即
+$$
+S(n)=S(n-1)+n,\qquad S(0)=1.
+$$
+
+累和可知
+$$
+S(n)=1+\sum_{i=1}^n i=1+\frac{n(n+1)}{2}.
+$$
+
+再代回
+$$
+T(n)=2^nS(n),
+$$
+得到
+$$
+T(n)=2^n\left(1+\frac{n(n+1)}{2}\right).
+$$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.3-9(c)]
+\end{problem}
+
+\begin{solution}
+\textbf{解答：}
+
+对于第 c 问，
+$$
+T(n)=3T(n/2)+n,\qquad T(1)=1.
+$$
+
+其递归树可画为：
+\[
+\begin{tikzpicture}[
+  level 1/.style={sibling distance=32mm},
+  level 2/.style={sibling distance=11mm},
+  level 3/.style={sibling distance=4mm},
+  level distance=12mm,
+  every node/.style={draw, rounded corners, minimum width=11mm, minimum height=6mm, inner sep=1pt},
+  edge from parent/.style={draw, -latex, line width=0.3pt},
+  scale=0.95,
+  transform shape
+]
+\node {$n$}
+  child {node {$\frac n2$}
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+  }
+  child {node {$\frac n2$}
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+  }
+  child {node {$\frac n2$}
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+    child {node {$\frac n4$}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+      child {node {$\vdots$}}
+    }
+  };
+\end{tikzpicture}
+\]
+
+第 \(i\) 层有 \(3^i\) 个结点，每个结点的规模为$\frac{n}{2^i},$
+故第 \(i\) 层总代价为
+$$
+3^i\cdot \frac{n}{2^i}=n\left(\frac32\right)^i.
+$$
+
+当$\frac{n}{2^h}=1$
+时递归结束，因此
+$$
+h=\log_2 n.
+$$
+
+于是
+$$
+T(n)=\sum_{i=0}^{\log_2 n-1} n\left(\frac32\right)^i + 3^{\log_2 n}T(1).
+$$
+
+由于该等比和的最大项为末项量级，
+$$
+\sum_{i=0}^{\log_2 n-1} n\left(\frac32\right)^i
+=\Theta\!\left(n\left(\frac32\right)^{\log_2 n}\right)
+=\Theta\!\left(n^{\log_2 3}\right).
+$$
+
+又叶子层总代价为
+$$
+3^{\log_2 n}T(1)=n^{\log_2 3}.
+$$
+
+故
+$$
+\boxed{T(n)=\Theta\!\left(n^{\log_2 3}\right).}
+$$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.3-18]
+\end{problem}
+
+\begin{solution}
+由递归树可知，这两个递推式在每一层的内部结点代价完全相同，唯一的区别只出现在叶子层。
+
+对规模为 \(n\) 的问题，递归树高度为
+$$
+h=\log_b n,
+$$
+叶子个数为
+$$
+a^h=a^{\log_b n}=n^{\log_b a}.
+$$
+
+因此：
+
+- 对于 \(T(n)\)，每个叶子的代价是 \(d\)，所以叶子层总代价为
+$$
+d\,n^{\log_b a}=\Theta\!\left(n^{\log_b a}\right).
+$$
+
+- 对于 \(S(n)\)，每个叶子的代价是 \(0\)，所以叶子层总代价为0
+
+于是二者之差恰好就是整棵树的叶子层贡献，即
+$$
+T(n)-S(n)=d\,n^{\log_b a}.
+$$
+
+所以
+$$
+T(n)=S(n)+d\,n^{\log_b a}.
+$$
+
+这说明二者是否具有相同的 big \(\Theta\) 行为，取决于
+$$
+n^{\log_b a}
+$$
+和递归树中非叶结点总代价的比较，也就是取决于它与 \(g(n)\) 所代表的增长级别的比较。
+
+如果叶子层不是主导项，即内部各层总代价已经与叶子层同阶或更大，那么加上或去掉
+$$
+d\,n^{\log_b a}
+$$
+不会改变最终的 big \(\Theta\) 阶。
+
+但当叶节点代价占主导时，即
+$$
+n^{\log_b a}>g(n)
+$$
+这一类情形中，叶子层贡献是决定总复杂度的主要部分，那么：
+
+- \(T(n)\) 含有叶子层总代价
+$$
+\Theta\!\left(n^{\log_b a}\right),
+$$
+- 而 \(S(n)\) 没有这部分贡献，
+
+因此二者的 big \(\Theta\) 可能不同。
+
+也就是说，在这类递推中，初始条件并不总是只影响常数项。当叶子层主导总成本时，初始条件会直接影响最后的 big \(\Theta\) 增长率；而当叶子层不主导时，初始条件通常不会改变 big \(\Theta\) 结果。
+
+所以本题的结论是：
+$$
+T(n)-S(n)=d\,n^{\log_b a}.
+$$
+
+因此二者不一定有相同的 big \(\Theta\) 行为；特别地，当叶子层主导时，big \(\Theta\) 表现会不同。这说明对于这类分治递推，初始条件在某些情况下会影响 big \(\Theta\) 的生长速率。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.5-8]
+\end{problem}
+
+\begin{solution}
+设命题 \(P(n)\) 为
+$$
+T(n)\le 2dn^3-dn^2.
+$$
+
+对 \(n\) 用归纳法证明。
+
+当 \(n=1\) 时，
+$$
+T(1)=d,
+$$
+而
+$$
+2d\cdot 1^3-d\cdot 1^2=d.
+$$
+所以
+$$
+T(1)=d\le 2d-d=d,
+$$
+故 \(P(1)\) 成立。
+
+现设 \(n>1\)，并假设对于更小的规模 \(n/2\)，命题成立，即
+$$
+T(n/2)\le 2d\left(\frac n2\right)^3-d\left(\frac n2\right)^2.
+$$
+
+由递推式
+$$
+T(n)=8T(n/2)+n\log n,
+$$
+代入归纳假设得
+$$
+T(n)\le 8\left(2d\left(\frac n2\right)^3-d\left(\frac n2\right)^2\right)+n\log n.
+$$
+
+化简得
+$$
+T(n)\le 8\left(\frac{dn^3}{4}-\frac{dn^2}{4}\right)+n\log n
+=2dn^3-2dn^2+n\log n.
+$$
+
+因此只需证明
+$$
+2dn^3-2dn^2+n\log n\le 2dn^3-dn^2,
+$$
+即只需证明
+$$
+\log n\le dn.
+$$
+当 \(n\ge 1\) 时，上式成立，因此
+$$
+T(n)\le 2dn^3-dn^2.
+$$
+
+故 \(P(n)\) 成立。
+
+综上，对所有 \(n\ge 1\)，都有
+$$
+T(n)\le 2dn^3-dn^2.
+$$
+因此
+$$
+T(n)=O(n^3).
+$$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[CS 4.5-10]
+\end{problem}
+
+\begin{solution}
+先作平移变换。令
+$$
+S(n)=T\!\left(n-\frac92\right).
+$$
+则
+$$
+S(n)=T\!\left(n-\frac92\right)
+=2T\!\left(\frac{n-\frac92}{3}-3\right)+\left(n-\frac92\right).
+$$
+注意到
+$$
+\frac{n-\frac92}{3}-3=\frac n3-\frac32-3=\frac n3-\frac92,
+$$
+故
+$$
+S(n)=2T\!\left(\frac n3-\frac92\right)+n-\frac92
+=2S(n/3)+n-\frac92.
+$$
+
+于是 \(S(n)\) 满足递推式
+$$
+S(n)=2S(n/3)+n-\frac92.
+$$
+这与
+$$
+S(n)=2S(n/3)+n
+$$
+具有相同的渐近增长，因此可猜测
+$$
+S(n)=O(n).
+$$
+从而
+$$
+T(n)=O(n).
+$$
+
+下面用归纳法证明 \(T(n)=O(n)\)。
+
+设存在常数 \(c>0\)，使得对所有较小规模的输入都有
+$$
+S(m)\le cm.
+$$
+则
+$$
+S(n)=2S(n/3)+n-\frac92
+\le 2c\frac n3+n-\frac92
+=\left(\frac{2c}{3}+1\right)n-\frac92.
+$$
+若要使 \(S(n)\le cn\) 成立，只需
+$$
+\left(\frac{2c}{3}+1\right)n-\frac92\le cn,
+$$
+即
+$$
+\left(c-\frac{2c}{3}-1\right)n+\frac92\ge 0.
+$$
+也就是
+$$
+\left(\frac c3-1\right)n+\frac92\ge 0.
+$$
+只要取
+$$
+c\ge 3,
+$$
+上式对所有充分大的 \(n\) 都成立。
+
+因此存在常数 \(c\) 和 \(n_0\)，当 \(n\ge n_0\) 时，
+$$
+S(n)\le cn.
+$$
+故
+$$
+S(n)=O(n).
+$$
+又由于
+$$
+S(n)=T\!\left(n-\frac92\right),
+$$
+平移不改变渐近阶，因此
+$$
+T(n)=O(n).
+$$
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[Linear Recurrences]
+  Give initial conditions $a_0$, $a_1$, and $a_2$ for which the growth rate of the solution to
+  \[
+    a_{n} = 2a_{n-1} - a_{n-2} + 2a_{n-3} \quad \text{for } n > 2
+  \]
+  is (1) constant, (2) exponential, and (3) fluctuating in sign.
+\end{problem}
+
+\begin{solution}
+可取如下三组初值：
+
+\begin{enumerate}
+    \item \textbf{常数增长（有界常数）}
+
+    取
+    $$
+    a_0=0,\qquad a_1=0,\qquad a_2=0.
+    $$
+    则对所有 \(n\)，都有
+    $$
+    a_n=0.
+    $$
+    因而其增长率为常数。
+
+    \item \textbf{指数增长}
+
+    取
+    $$
+    a_0=1,\qquad a_1=2,\qquad a_2=4.
+    $$
+    这时可得
+    $$
+    a_n=2^n.
+    $$
+    验证如下：
+    $$
+    2a_{n-1}-a_{n-2}+2a_{n-3}
+    =2\cdot 2^{n-1}-2^{n-2}+2\cdot 2^{n-3}
+    =2^n.
+    $$
+    因而其增长率为指数级。
+
+    \item \textbf{符号振荡}
+
+    取
+    $$
+    a_0=1,\qquad a_1=1,\qquad a_2=-1.
+    $$
+    则递推下去有
+    $$
+    a_3=2(-1)-1+2(1)=-1,
+    $$
+    $$
+    a_4=2(-1)-(-1)+2(1)=1,
+    $$
+    $$
+    a_5=2(1)-(-1)+2(-1)=1,
+    $$
+    从而数列为
+    $$
+    1,\,1,\,-1,\,-1,\,1,\,1,\,-1,\,-1,\dots
+    $$
+    即两个 \(+1\)、两个 \(-1\) 交替循环，符号不断振荡。
+\end{enumerate}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+% 如果需要反馈你可以使用：
+%\beginfb 
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+\vspace{1em}
+\begin{center}
+\footnotesize
+\textit{致谢：本文档的部分内容排版参考并使用 ChatGPT 辅助修改手写版完成，以提高格式规范性与可读性。}
+\end{center}
+\end{document}

@@ -1,0 +1,374 @@
+% 2-13-dynamic-programming.tex
+
+%%%%%%%%%%%%%%%%%%%%
+\documentclass[a4paper, justified]{tufte-handout}
+
+\input{hw-preamble} % feel free to modify this file
+%%%%%%%%%%%%%%%%%%%%
+\title{第13讲: 动态规划}
+\me{黄秦思楚}{2151880385}{}{}
+\date{截止时间：2025年5月14日}
+\begin{document}
+\maketitle
+\noplagiarism 
+\beginrequired
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.1-3]
+\end{problem}
+
+\begin{solution}
+设每次切割的固定成本为 \(c\)。对于长度为 \(j\) 的钢条，如果不切割，则收益为 \(p_j\)；如果第一次切割下长度为 \(i\) 的一段，其中 \(1 \le i < j\)，则左边这一段的收益为 \(p_i\)，右边剩余长度为 \(j-i\) 的部分可以继续按照最优方式切割，其收益为 \(r[j-i]\)。由于这次切割本身需要支付成本 \(c\)，所以这种方案的总收益为
+\[
+p_i+r[j-i]-c.
+\]
+
+因此递推式为
+\[
+r[j]=\max\left(p_j,\max_{1\le i<j}\{p_i+r[j-i]-c\}\right).
+\]
+
+相应的自底向上动态规划算法如下：
+\[
+\begin{array}{ll}
+1 & \text{let } r[0..n] \text{ be a new array} \\
+2 & r[0]=0 \\
+3 & \text{for } j=1 \text{ to } n \\
+4 & \quad q=p[j] \\
+5 & \quad \text{for } i=1 \text{ to } j-1 \\
+6 & \quad\quad q=\max(q,p[i]+r[j-i]-c) \\
+7 & \quad r[j]=q \\
+8 & \text{return } r[n]
+\end{array}
+\]
+
+算法的正确性来自最优子结构。对于长度为 \(j\) 的钢条，最优方案要么完全不切割，此时收益为 \(p_j\)；要么存在第一次切割，将钢条分成长度为 \(i\) 和 \(j-i\) 的两部分。第一次切割产生一次成本 \(c\)，而剩余长度为 \(j-i\) 的钢条应当继续采用最优切割方案，否则可以用更优的方案替换它，从而得到更大的总收益，矛盾。因此上述递推式正确。
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.2-2]
+\end{problem}
+
+\begin{solution}
+由于表 \(s\) 已经由 MATRIX-CHAIN-ORDER 计算得到，其中 \(s[i,j]\) 表示矩阵链
+\(A_i A_{i+1}\cdots A_j\) 的最优划分位置。因此可以按照这个划分位置递归地计算矩阵链乘积。
+
+递归算法如下：
+\[
+\begin{array}{ll}
+1 & \text{MATRIX-CHAIN-MULTIPLY}(A,s,i,j) \\
+2 & \quad \text{if } i=j \\
+3 & \quad\quad \text{return } A_i \\
+4 & \quad k=s[i,j] \\
+5 & \quad X=\text{MATRIX-CHAIN-MULTIPLY}(A,s,i,k) \\
+6 & \quad Y=\text{MATRIX-CHAIN-MULTIPLY}(A,s,k+1,j) \\
+7 & \quad \text{return } X\cdot Y
+\end{array}
+\]
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.2-4]
+\end{problem}
+
+\begin{solution}
+由于所有满足 \(1\le i\le j\le n\) 的二元组 \((i,j)\) 都对应一个子问题，所以顶点数为
+\[
+\sum_{i=1}^{n}(n-i+1)=\frac{n(n+1)}{2}.
+\]
+
+当 \(i<j\) 时，递推式为
+\[
+m[i,j]=\min_{i\le k<j}\{m[i,k]+m[k+1,j]+p_{i-1}p_kp_j\}.
+\]
+因此顶点 \((i,j)\) 会依赖于所有形如 \((i,k)\) 和 \((k+1,j)\) 的顶点，其中
+\(i\le k<j\)。也就是说，对于每个划分点 \(k\)，都有两条边：
+\[
+(i,j)\to (i,k),\qquad (i,j)\to (k+1,j).
+\]
+
+若令 \(m=j-i\)，则满足 \(j-i=m\) 的顶点共有 \(n-m\) 个。每个这样的顶点有
+\(2m\) 条边，因为它有 \(m\) 个可能的划分点，每个划分点产生两个子问题。因此总边数为
+\[
+\sum_{m=1}^{n-1} (n-m)\cdot 2m
+=2\sum_{m=1}^{n-1}(n-m)m.
+\]
+计算得
+\[
+2\sum_{m=1}^{n-1}(n-m)m
+=2\left(n\sum_{m=1}^{n-1}m-\sum_{m=1}^{n-1}m^2\right)
+=\frac{n(n-1)(n+1)}{3}.
+\]
+
+所以，矩阵链乘法问题的子问题图共有
+\[
+\frac{n(n+1)}{2}
+\]
+个顶点，以及
+\[
+\frac{n(n-1)(n+1)}{3}
+\]
+条边。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.3-3]
+\end{problem}
+
+\begin{solution}
+该问题具有最优子结构性质。
+
+考虑矩阵链 \(A_iA_{i+1}\cdots A_j\) 的一种最优括号化方案。若最后一次相乘的位置在
+\(k\) 处，则原问题被分成两个子问题：
+\[
+A_iA_{i+1}\cdots A_k
+\]
+和
+\[
+A_{k+1}A_{k+2}\cdots A_j.
+\]
+
+这两个子问题是相互独立的。也就是说，左边子链的括号化方式不会影响右边子链的可行括号化方式，
+右边子链的括号化方式也不会影响左边子链。最后一次矩阵相乘的代价只由矩阵维度决定，
+与两个子链内部具体如何括号化无关。
+
+因此，如果整体方案要使标量乘法次数最大，那么左右两个子链也应当分别采用使其标量乘法次数最大的括号化方案。
+否则，可以将其中一个子链替换为乘法次数更大的方案，而不影响另一个子链和最后一次相乘，
+从而得到更大的整体乘法次数，这与整体最优矛盾。
+
+所以，把目标改为最大化标量乘法次数后，矩阵链乘法问题仍然具有最优子结构性质。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.3-6]
+\end{problem}
+
+\begin{solution}
+
+当所有 \(c_k=0\) 时，该问题具有最优子结构性质。
+
+设从货币 \(1\) 到货币 \(n\) 的一个最优兑换序列中，某一步经过了中间货币 \(i\)。那么这个兑换序列可以分成两部分：从货币 \(1\) 兑换到货币 \(i\)，以及从货币 \(i\) 兑换到货币 \(n\)。由于没有手续费，整个序列的收益只等于各次汇率的乘积。因此，前半段的具体兑换方式不会影响后半段的可行兑换方式，后半段的选择也不会影响前半段。也就是说，两个子问题是相互独立的。
+
+如果前半段不是从货币 \(1\) 到货币 \(i\) 的最优兑换序列，那么可以用更优的前半段替换它，而后半段保持不变，从而得到更大的最终收益，这与原序列最优矛盾。同理，后半段也必须是从货币 \(i\) 到货币 \(n\) 的最优兑换序列。因此，在 \(c_k=0\) 时，寻找最优兑换序列的问题具有最优子结构性质。
+
+但是，如果手续费 \(c_k\) 可以为任意值，则问题不一定具有最优子结构性质。原因是后半段兑换所支付的手续费取决于它在整个兑换序列中是第几次交易，而这又取决于前半段已经进行了多少次交易。因此，前半段会影响后半段的代价，两个子问题不再相互独立。
+
+例如，考虑从货币 \(2\) 兑换到货币 \(4\)，手中有 \(10\) 单位货币 \(2\)。设
+\[
+r_{24}=1,\qquad r_{23}=1,\qquad r_{34}=2,
+\]
+并设
+\[
+c_1=9.5,\qquad c_2=1,\qquad c_3=1.
+\]
+如果这是一个单独的子问题，则直接兑换 \(2\to 4\) 得到
+\[
+10\cdot 1-9.5=0.5,
+\]
+而经过货币 \(3\) 兑换得到
+\[
+(10\cdot 1-9.5)\cdot 2-1=0.
+\]
+所以单独看从货币 \(2\) 到货币 \(4\) 的子问题，最优方案是直接兑换 \(2\to 4\)。
+
+但如果这段兑换是在某个全局兑换序列中已经进行了一次交易之后才开始的，那么直接兑换 \(2\to 4\) 得到
+\[
+10\cdot 1-1=9,
+\]
+而经过货币 \(3\) 兑换得到
+\[
+(10\cdot 1-1)\cdot 2-1=17.
+\]
+此时最优方案变成了 \(2\to 3\to 4\)。
+
+这说明同一个从货币 \(2\) 到货币 \(4\) 的子问题，其最优解会受到前面已经进行了多少次交易的影响。因此，在手续费 \(c_k\) 为任意值时，原问题不一定具有最优子结构性质。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.4-3]
+\end{problem}
+
+\begin{solution}
+设序列 \(X=\langle x_1,x_2,\ldots,x_m\rangle\)，
+\(Y=\langle y_1,y_2,\ldots,y_n\rangle\)。用数组 \(c[0..m,0..n]\) 记录已经计算过的子问题结果。
+初始时令所有 \(c[i,j]\) 为 \(-1\)，表示该子问题尚未计算。
+
+带备忘的递归算法如下：
+\[
+\begin{array}{ll}
+1 & \text{MEMOIZED-LCS-LENGTH}(X,Y) \\
+2 & \quad m=X.length,\ n=Y.length \\
+3 & \quad \text{let } c[0..m,0..n] \text{ be a new array} \\
+4 & \quad \text{for } i=0 \text{ to } m \\
+5 & \quad\quad \text{for } j=0 \text{ to } n \\
+6 & \quad\quad\quad c[i,j]=-1 \\
+7 & \quad \text{return } \text{LOOKUP-LCS}(X,Y,m,n,c)
+\end{array}
+\]
+
+其中递归过程为：
+\[
+\begin{array}{ll}
+1 & \text{LOOKUP-LCS}(X,Y,i,j,c) \\
+2 & \quad \text{if } c[i,j]\ne -1 \\
+3 & \quad\quad \text{return } c[i,j] \\
+4 & \quad \text{if } i=0 \text{ or } j=0 \\
+5 & \quad\quad c[i,j]=0 \\
+6 & \quad \text{else if } x_i=y_j \\
+7 & \quad\quad c[i,j]=\text{LOOKUP-LCS}(X,Y,i-1,j-1,c)+1 \\
+8 & \quad \text{else} \\
+9 & \quad\quad c[i,j]=\max(\text{LOOKUP-LCS}(X,Y,i-1,j,c), \\
+  & \quad\quad\quad\quad\quad\quad \text{LOOKUP-LCS}(X,Y,i,j-1,c)) \\
+10 & \quad \text{return } c[i,j]
+\end{array}
+\]
+
+该算法与原来的 \(LCS\text{-}LENGTH\) 使用相同的递推关系。若 \(i=0\) 或 \(j=0\)，
+则至少有一个序列为空，最长公共子序列长度为 \(0\)。若 \(x_i=y_j\)，则这个字符可以作为最长公共子序列的最后一个字符，因此问题转化为求 \(X_{i-1}\) 和 \(Y_{j-1}\) 的最长公共子序列。若 \(x_i\ne y_j\)，则最长公共子序列不可能同时以这两个字符结尾，所以只需在去掉 \(x_i\) 或去掉 \(y_j\) 的两种情况中取较大者。
+
+由于每个子问题 \((i,j)\) 在第一次被访问时才会被计算，之后再次访问时直接返回数组 \(c\) 中的值，因此每个子问题只计算一次。子问题共有 \((m+1)(n+1)\) 个，每个子问题除递归调用外只需要 \(O(1)\) 时间，所以总运行时间为
+\[
+O(mn).
+\]
+算法使用数组 \(c[0..m,0..n]\)，因此空间复杂度为 \(O(mn)\)。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.4-5]
+\end{problem}
+
+\begin{solution}
+设输入序列为
+\[
+A=\langle a_1,a_2,\ldots,a_n\rangle.
+\]
+令 \(L[j]\) 表示以 \(a_j\) 作为最后一个元素的最长单调递增子序列的长度。
+如果一个递增子序列以 \(a_j\) 结尾，那么它前一个元素必须是某个 \(a_i\)，其中
+\(i<j\) 且 \(a_i<a_j\)。因此可以得到递推式
+\[
+L[j]=1+\max\{L[i]:1\le i<j \text{ and } a_i<a_j\}.
+\]
+如果不存在满足条件的 \(i\)，则 \(L[j]=1\)。
+
+为了输出具体的最长单调递增子序列，用数组 \(prev[1..n]\) 记录每个位置的前驱位置。
+
+算法如下：
+\[
+\begin{array}{ll}
+1 & \text{LIS}(A) \\
+2 & \quad n=A.length \\
+3 & \quad \text{let } L[1..n] \text{ and } prev[1..n] \text{ be new arrays} \\
+4 & \quad \text{for } j=1 \text{ to } n \\
+5 & \quad\quad L[j]=1 \\
+6 & \quad\quad prev[j]=\text{NIL} \\
+7 & \quad\quad \text{for } i=1 \text{ to } j-1 \\
+8 & \quad\quad\quad \text{if } A[i]<A[j] \text{ and } L[i]+1>L[j] \\
+9 & \quad\quad\quad\quad L[j]=L[i]+1 \\
+10 & \quad\quad\quad\quad prev[j]=i \\
+11 & \quad k=1 \\
+12 & \quad \text{for } j=2 \text{ to } n \\
+13 & \quad\quad \text{if } L[j]>L[k] \\
+14 & \quad\quad\quad k=j \\
+15 & \quad \text{return } \text{PRINT-LIS}(A,prev,k)
+\end{array}
+\]
+
+其中输出过程为：
+\[
+\begin{array}{ll}
+1 & \text{PRINT-LIS}(A,prev,k) \\
+2 & \quad \text{if } k=\text{NIL} \\
+3 & \quad\quad \text{return} \\
+4 & \quad \text{PRINT-LIS}(A,prev,prev[k]) \\
+5 & \quad \text{print } A[k]
+\end{array}
+\]
+整个序列的最长单调递增子序列必然以某个 \(a_j\) 结尾，所以最后在所有 \(L[j]\) 中取最大值即可。
+数组 \(prev\) 记录了每个位置的最优前驱，因此可以从最大值对应的位置开始递归地输出整个子序列。
+
+外层循环执行 \(n\) 次，内层循环对每个 \(j\) 最多执行 \(j-1\) 次，所以运行时间为
+\[
+\sum_{j=1}^{n}(j-1)=O(n^2).
+\]
+算法使用数组 \(L\) 和 \(prev\)，空间复杂度为 \(O(n)\)。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC 15.5-1]
+\end{problem}
+
+\begin{solution}
+\end{solution}
+%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%
+\beginoptional
+
+%%%%%%%%%%%%%%%
+\begin{problem}[TC Problem 15-4: Printing neatly]
+\end{problem}
+
+\begin{solution}
+算法如下：
+\[
+\begin{array}{ll}
+1 & \text{CONSTRUCT-OPTIMAL-BST}(root,i,j,father) \\
+2 & \quad \text{if } i>j \\
+3 & \quad\quad \text{if } j<father \\
+4 & \quad\quad\quad \text{print } d_j \text{ is the left child of } k_{father} \\
+5 & \quad\quad \text{else} \\
+6 & \quad\quad\quad \text{print } d_j \text{ is the right child of } k_{father} \\
+7 & \quad\quad \text{return} \\
+8 & \quad r=root[i,j] \\
+9 & \quad \text{if } father=\text{NIL} \\
+10 & \quad\quad \text{print } k_r \text{ is the root} \\
+11 & \quad \text{else if } r<father \\
+12 & \quad\quad \text{print } k_r \text{ is the left child of } k_{father} \\
+13 & \quad \text{else} \\
+14 & \quad\quad \text{print } k_r \text{ is the right child of } k_{father} \\
+15 & \quad \text{CONSTRUCT-OPTIMAL-BST}(root,i,r-1,r) \\
+16 & \quad \text{CONSTRUCT-OPTIMAL-BST}(root,r+1,j,r)
+\end{array}
+\]
+
+初始调用为
+\[
+\text{CONSTRUCT-OPTIMAL-BST}(root,1,n,\text{NIL}).
+\]
+
+算法的思想是，每次由 \(root[i,j]\) 得到当前子树的根 \(k_r\)。如果当前结点没有父结点，
+则说明它是整棵树的根；否则，由于二叉搜索树中左子树关键字小于父结点，右子树关键字大于父结点，
+所以可以根据 \(r<father\) 判断 \(k_r\) 是父结点的左孩子还是右孩子。
+
+随后递归构造左子树 \(k_i,\ldots,k_{r-1}\) 和右子树 \(k_{r+1},\ldots,k_j\)。
+当 \(i>j\) 时，说明该位置没有实际关键字，对应的叶子为伪关键字 \(d_j\)，再根据它相对于父结点的位置输出为左孩子或右孩子。
+
+由于每个实际关键字和每个伪关键字都只输出一次，该算法的运行时间为 \(O(n)\)。
+
+\end{solution}
+%%%%%%%%%%%%%%%
+
+% 如果需要反馈你可以使用：
+%\beginfb 
+% \begin{itemize}
+%   \item 对课程及教师的建议与意见
+%   \item 教材中不理解的内容
+%   \item 希望深入了解的内容
+%   \item $\cdots$
+% \end{itemize}
+\textit{致谢：为提高排版工整程度和可阅读性，本文档采用手写与chatGPT辅助编排完成}
+\end{document}
